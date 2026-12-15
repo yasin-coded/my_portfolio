@@ -1,5 +1,5 @@
-import { useState, useEffect, useRef } from 'react';
-import { Link, NavLink, useLocation } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { Sun, Moon, Menu, LayoutDashboard } from 'lucide-react';
 import api from '../../api/axios';
@@ -23,9 +23,11 @@ export function Navbar() {
   const { theme, toggleTheme } = useTheme();
   const { isOwner, loading: authLoading } = useAuth();
   const location = useLocation();
+  const navigate = useNavigate();
+  const { pathname, hash } = location;
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('home');
-  const isHomePage = location.pathname === '/';
+  const isHomePage = pathname === '/';
 
   // ── Fetch profile for dynamic logo_text ─────────────────────────
   const { data: profile, isLoading: profileLoading } = useQuery({
@@ -38,29 +40,39 @@ export function Navbar() {
   });
   const logoText = 'yasin';
 
-  // ── IntersectionObserver: highlight the visible section ─────────
+  // ── Scroll spy + hash (single-page sections) ────────────────────
+  useEffect(() => {
+    if (!isHomePage) return undefined;
+
+    const pickActiveFromScroll = () => {
+      const offset = 96;
+      let current = 'home';
+      for (const { id } of NAV_SECTIONS) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        if (el.getBoundingClientRect().top - offset <= 0) current = id;
+      }
+      setActiveSection(current);
+    };
+
+    pickActiveFromScroll();
+    window.addEventListener('scroll', pickActiveFromScroll, { passive: true });
+    window.addEventListener('resize', pickActiveFromScroll);
+    return () => {
+      window.removeEventListener('scroll', pickActiveFromScroll);
+      window.removeEventListener('resize', pickActiveFromScroll);
+    };
+  }, [isHomePage]);
+
   useEffect(() => {
     if (!isHomePage) return;
-
-    const observers = [];
-    const thresholds = { home: 0.4, about: 0.3, projects: 0.2, blog: 0.2, contact: 0.3 };
-
-    NAV_SECTIONS.forEach(({ id }) => {
-      const el = document.getElementById(id);
-      if (!el) return;
-
-      const observer = new IntersectionObserver(
-        ([entry]) => {
-          if (entry.isIntersecting) setActiveSection(id);
-        },
-        { rootMargin: '-60px 0px -40% 0px', threshold: thresholds[id] ?? 0.2 }
-      );
-      observer.observe(el);
-      observers.push(observer);
-    });
-
-    return () => observers.forEach((o) => o.disconnect());
-  }, [isHomePage]);
+    const id = hash ? hash.replace('#', '') : 'home';
+    if (!NAV_SECTIONS.some((s) => s.id === id)) return;
+    setActiveSection(id);
+    if (!hash || id === 'home') return;
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, [isHomePage, hash]);
 
   // ── Smooth scroll helper ─────────────────────────────────────────
   const scrollTo = (id) => {
@@ -71,10 +83,12 @@ export function Navbar() {
   const handleNavClick = (e, id) => {
     if (isHomePage) {
       e.preventDefault();
+      setActiveSection(id);
       scrollTo(id);
-      window.history.replaceState(null, '', `/#${id}`);
+      navigate(id === 'home' ? '/' : `/#${id}`, { replace: true });
+      return;
     }
-    // On a non-home page the href="/#about" will navigate back to home
+    // Off home: React Router follows href `/#section` on /
   };
 
   return (
@@ -86,7 +100,14 @@ export function Navbar() {
           {/* ── Logo with blinking block cursor ───────────────────── */}
           <a
             href="/#home"
-            onClick={(e) => { if (isHomePage) { e.preventDefault(); scrollTo('home'); } }}
+            onClick={(e) => {
+              if (isHomePage) {
+                e.preventDefault();
+                setActiveSection('home');
+                scrollTo('home');
+                navigate('/', { replace: true });
+              }
+            }}
             className="flex items-center gap-1.5 font-mono text-base sm:text-lg font-bold text-text hover:text-accent transition-colors select-none"
           >
             <span className="text-accent">$</span>

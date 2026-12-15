@@ -39,6 +39,45 @@
   --success: #34D399;
   --warning: #FBBF24;
   --danger: #F87171;
+  --vk-syntax-string: #6ee7b7;
+  --vk-syntax-flag: #fcd34d;
+  --vk-syntax-glob: #c4b5fd;
+}
+
+.vk-cmd-prompt {
+  color: var(--accent);
+  font-weight: 700;
+}
+.vk-cmd-keyword {
+  color: var(--accent-hover);
+  font-weight: 600;
+}
+.vk-cmd-string {
+  color: var(--vk-syntax-string);
+}
+.vk-cmd-operator {
+  color: var(--text-muted);
+}
+.vk-cmd-flag {
+  color: var(--vk-syntax-flag);
+  font-weight: 600;
+}
+.vk-cmd-glob {
+  color: var(--vk-syntax-glob);
+}
+.vk-cmd-comment {
+  color: var(--text-muted);
+}
+.vk-cmd-comment-mark {
+  color: var(--text-muted);
+  font-style: italic;
+}
+.vk-cmd-comment-index {
+  color: var(--accent);
+  font-weight: 600;
+}
+.vk-cmd-comment-label {
+  color: var(--text-muted);
 }
 
 html.light {
@@ -55,6 +94,26 @@ html.light {
   --success: #047857;
   --warning: #92400E;
   --danger: #B91C1C;
+  --vk-panel-stroke: color-mix(in srgb, var(--accent) 38%, var(--border));
+  --vk-panel-glow: color-mix(in srgb, var(--accent) 22%, transparent);
+  --vk-syntax-string: #047857;
+  --vk-syntax-flag: #b45309;
+  --vk-syntax-glob: #6d28d9;
+}
+
+/* Violet Kernel panels — light mode depth (shadow + stroke + soft gradient) */
+html.light .vk-light-panel {
+  border-color: var(--vk-panel-stroke) !important;
+  background: linear-gradient(
+    152deg,
+    var(--surface) 0%,
+    color-mix(in srgb, var(--surface-2) 88%, var(--surface)) 48%,
+    color-mix(in srgb, var(--accent) 7%, var(--surface)) 100%
+  ) !important;
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--accent) 10%, transparent),
+    0 14px 36px -22px var(--vk-panel-glow),
+    0 8px 24px -16px rgb(20 12 48 / 0.12);
 }
 
 /* Base Terminal styling & motion controls (SPEC §9.4) */

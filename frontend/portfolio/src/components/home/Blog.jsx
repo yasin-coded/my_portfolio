@@ -18,18 +18,31 @@ import Badge from '../ui/Badge';
 import Button from '../ui/Button';
 import Skeleton from '../ui/Skeleton';
 import Pagination from '../ui/Pagination';
+import AnimatedPanel from '../ui/AnimatedPanel';
 import { formatDate } from '../../utils/formatDate';
+import {
+  SectionKicker,
+  SectionDescription,
+  ShellHeading,
+  CmdKeyword,
+  CmdString,
+} from './TerminalSectionHeading';
 
 const PAGE_SIZE = 6;
+const Q = {
+  page: 'blog_page',
+  search: 'blog_search',
+  category: 'blog_category',
+};
 
 export function Blog() {
   const [searchParams, setSearchParams] = useSearchParams();
   const sectionRef = useRef(null);
 
   // ── Read state from URL ───────────────────────────────────────────
-  const currentPage = Math.max(1, parseInt(searchParams.get('page') || '1', 10));
-  const searchQuery = searchParams.get('search') || '';
-  const selectedCategory = searchParams.get('category') || 'ALL';
+  const currentPage = Math.max(1, parseInt(searchParams.get(Q.page) || '1', 10));
+  const searchQuery = searchParams.get(Q.search) || '';
+  const selectedCategory = searchParams.get(Q.category) || 'ALL';
 
   // ── Helpers to update URL ─────────────────────────────────────────
   function setParam(key, value) {
@@ -40,7 +53,17 @@ export function Blog() {
       } else {
         next.delete(key);
       }
-      next.delete('page');
+      next.delete(Q.page);
+      return next;
+    });
+  }
+
+  function clearBlogFilters() {
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.delete(Q.page);
+      next.delete(Q.search);
+      next.delete(Q.category);
       return next;
     });
   }
@@ -49,9 +72,9 @@ export function Blog() {
     setSearchParams((prev) => {
       const next = new URLSearchParams(prev);
       if (page <= 1) {
-        next.delete('page');
+        next.delete(Q.page);
       } else {
-        next.set('page', String(page));
+        next.set(Q.page, String(page));
       }
       return next;
     });
@@ -122,16 +145,13 @@ export function Blog() {
         {/* ── Section Title ──────────────────────────────────────── */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div className="flex flex-col gap-2">
-            <div className="flex items-center gap-2 font-mono text-xs text-accent uppercase tracking-widest">
-              <BookOpen className="w-3.5 h-3.5" />
-              <span>// 04. written_thoughts</span>
-            </div>
-            <h2 className="font-mono text-2xl sm:text-3xl font-bold text-text">
-              $ cat /var/log/posts/*
-            </h2>
-            <p className="text-text-muted text-sm font-mono">
-              // Technical articles, architecture breakdowns, and developer guides.
-            </p>
+            <SectionKicker icon={BookOpen} index="04" label="written_thoughts" />
+            <ShellHeading>
+              <CmdKeyword>ls</CmdKeyword> <CmdString>posts/</CmdString>
+            </ShellHeading>
+            <SectionDescription>
+              Technical articles, architecture breakdowns, and developer guides.
+            </SectionDescription>
           </div>
 
           {/* Search Input */}
@@ -140,7 +160,7 @@ export function Blog() {
             <input
               type="text"
               value={searchQuery}
-              onChange={(e) => setParam('search', e.target.value)}
+              onChange={(e) => setParam(Q.search, e.target.value)}
               placeholder="grep article_title..."
               className="w-full bg-surface-2/60 border border-border/80 rounded-md pl-9 pr-4 py-2 font-mono text-xs text-text placeholder:text-text-muted/60 focus:outline-none focus:border-accent transition-colors"
             />
@@ -151,7 +171,7 @@ export function Blog() {
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
-            onClick={() => setParam('category', 'ALL')}
+            onClick={() => setParam(Q.category, 'ALL')}
             className={`font-mono text-xs px-3.5 py-1.5 rounded-full border transition-all duration-150 ${
               selectedCategory === 'ALL'
                 ? 'bg-accent text-on-accent border-accent font-semibold shadow-sm'
@@ -166,7 +186,7 @@ export function Blog() {
               <button
                 key={cat.id}
                 type="button"
-                onClick={() => setParam('category', cat.slug)}
+                onClick={() => setParam(Q.category, cat.slug)}
                 className={`font-mono text-xs px-3.5 py-1.5 rounded-full border transition-all duration-150 ${
                   isActive
                     ? 'bg-accent text-on-accent border-accent font-semibold shadow-sm'
@@ -181,6 +201,7 @@ export function Blog() {
         </div>
 
         {/* ── Posts Grid ─────────────────────────────────────────── */}
+        <AnimatedPanel key={`posts-p${currentPage}-c${selectedCategory}-q${searchQuery}`}>
         {postsLoading ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {[1, 2, 3].map((n) => (
@@ -210,7 +231,7 @@ export function Blog() {
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => setSearchParams({})}
+                onClick={clearBlogFilters}
               >
                 Clear filters
               </Button>
@@ -324,6 +345,7 @@ export function Blog() {
             ))}
           </div>
         )}
+        </AnimatedPanel>
 
         {/* ── Pagination ─────────────────────────────────────────── */}
         {!postsLoading && !isError && (

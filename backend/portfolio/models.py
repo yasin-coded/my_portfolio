@@ -113,6 +113,16 @@ class Education(TimeStampedModel):
     """
     Academic credentials and degrees.
     """
+    ENTRY_TYPE_CHOICES = [
+        ('EDUCATION', 'Education'),
+        ('CERTIFICATION', 'Certification'),
+    ]
+
+    entry_type = models.CharField(
+        max_length=20,
+        choices=ENTRY_TYPE_CHOICES,
+        default='EDUCATION',
+    )
     institution = models.CharField(max_length=150)
     degree = models.CharField(max_length=150)
     field_of_study = models.CharField(max_length=150)

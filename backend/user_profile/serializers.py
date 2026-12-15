@@ -9,6 +9,8 @@ class ProfileSerializer(serializers.ModelSerializer):
     Includes avatar, resume (with absolute URLs B-23), social links, hero configs.
     Validates file sizes/formats per SPEC B-21.
     """
+    clear_resume = serializers.BooleanField(write_only=True, required=False, default=False)
+
     class Meta:
         model = Profile
         fields = [
@@ -25,6 +27,8 @@ class ProfileSerializer(serializers.ModelSerializer):
             'linkedin_url',
             'x_url',
             'website_url',
+            'leetcode_url',
+            'codechef_url',
             'years_of_experience',
             'is_available_for_hire',
             'hero_pitch',
@@ -32,8 +36,30 @@ class ProfileSerializer(serializers.ModelSerializer):
             'logo_text',
             'created_at',
             'updated_at',
+            'clear_resume',
         ]
         read_only_fields = ['id', 'created_at', 'updated_at']
+
+    def _coerce_bool(self, value):
+        if isinstance(value, bool):
+            return value
+        if isinstance(value, str):
+            return value.lower() in ('true', '1', 'yes', 'on')
+        return bool(value)
+
+    def validate_clear_resume(self, value):
+        return self._coerce_bool(value)
+
+    def create(self, validated_data):
+        validated_data.pop('clear_resume', None)
+        return super().create(validated_data)
+
+    def update(self, instance, validated_data):
+        clear_resume = validated_data.pop('clear_resume', False)
+        if clear_resume and instance.resume:
+            instance.resume.delete(save=False)
+            instance.resume = None
+        return super().update(instance, validated_data)
 
     def validate_avatar(self, value):
         if value:

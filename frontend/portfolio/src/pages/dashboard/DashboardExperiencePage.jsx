@@ -12,6 +12,7 @@ import {
   ExternalLink,
   AlertCircle,
   RotateCcw,
+  Award,
 } from 'lucide-react';
 import {
   useExperiences,
@@ -32,6 +33,7 @@ import Skeleton from '../../components/ui/Skeleton';
 import { handleServerFormErrors } from '../../utils/formErrors';
 import { toast } from 'sonner';
 import { cn } from '../../utils/cn';
+import AnimatedPanel from '../../components/ui/AnimatedPanel';
 
 const EMPLOYMENT_TYPES = [
   { value: 'FULL_TIME', label: 'Full-time' },
@@ -93,19 +95,26 @@ const educationSchema = z
   .object({
     institution: z.string().min(1, 'Institution is required').max(150),
     degree: z.string().min(1, 'Degree is required').max(150),
-    field_of_study: z.string().min(1, 'Field of study is required').max(150),
+    field_of_study: z.string().max(150).optional(),
     start_year: z.coerce.number().min(1900, 'Invalid year').max(2100),
     end_year: z.coerce.number().min(1900).max(2100).optional().nullable(),
     grade: z.string().max(50).optional(),
     description: z.string().optional(),
+    entry_type: z.enum(['EDUCATION', 'CERTIFICATION']).default('EDUCATION'),
   })
   .refine((data) => !data.end_year || data.end_year >= data.start_year, {
     message: 'End year cannot be earlier than start year.',
     path: ['end_year'],
-  });
+  })
+  .refine(
+    (data) =>
+      data.entry_type === 'CERTIFICATION' ||
+      Boolean(data.field_of_study && data.field_of_study.trim().length > 0),
+    { message: 'Field of study is required', path: ['field_of_study'] },
+  );
 
 export function DashboardExperiencePage() {
-  const [activeTab, setActiveTab] = useState('experience'); // 'experience' | 'education'
+  const [activeTab, setActiveTab] = useState('experience');
 
   // Queries
   const {
@@ -167,10 +176,16 @@ export function DashboardExperiencePage() {
       end_year: '',
       grade: '',
       description: '',
+      entry_type: 'EDUCATION',
     },
   });
 
   const isCurrentChecked = expForm.watch('is_current');
+  const eduEntryType = eduForm.watch('entry_type');
+  const isCertForm = eduEntryType === 'CERTIFICATION';
+
+  const educationRows = education.filter((e) => (e.entry_type || 'EDUCATION') === 'EDUCATION');
+  const certificationRows = education.filter((e) => e.entry_type === 'CERTIFICATION');
 
   // Experience modal handlers
   const handleOpenExpModal = (exp = null) => {
@@ -236,8 +251,9 @@ export function DashboardExperiencePage() {
   };
 
   // Education modal handlers
-  const handleOpenEduModal = (eduItem = null) => {
+  const handleOpenEduModal = (eduItem = null, defaultType = 'EDUCATION') => {
     setEditingEdu(eduItem);
+    const type = eduItem?.entry_type || defaultType;
     if (eduItem) {
       eduForm.reset({
         institution: eduItem.institution || '',
@@ -247,6 +263,7 @@ export function DashboardExperiencePage() {
         end_year: eduItem.end_year || '',
         grade: eduItem.grade || '',
         description: eduItem.description || '',
+        entry_type: type,
       });
     } else {
       eduForm.reset({
@@ -257,6 +274,7 @@ export function DashboardExperiencePage() {
         end_year: '',
         grade: '',
         description: '',
+        entry_type: type,
       });
     }
     setEduModalOpen(true);
@@ -276,6 +294,8 @@ export function DashboardExperiencePage() {
       ...values,
       start_year: Number(values.start_year),
       end_year: values.end_year ? Number(values.end_year) : null,
+      field_of_study: values.field_of_study?.trim() || '',
+      entry_type: values.entry_type || 'EDUCATION',
     };
 
     try {
@@ -321,12 +341,18 @@ export function DashboardExperiencePage() {
         <Button
           variant="primary"
           size="sm"
-          onClick={() =>
-            activeTab === 'experience' ? handleOpenExpModal(null) : handleOpenEduModal(null)
-          }
+          onClick={() => {
+            if (activeTab === 'experience') handleOpenExpModal(null);
+            else if (activeTab === 'certification') handleOpenEduModal(null, 'CERTIFICATION');
+            else handleOpenEduModal(null, 'EDUCATION');
+          }}
           leftIcon={<Plus className="w-3.5 h-3.5" />}
         >
-          {activeTab === 'experience' ? 'Add Experience' : 'Add Education'}
+          {activeTab === 'experience'
+            ? 'Add Experience'
+            : activeTab === 'certification'
+              ? 'Add Certification'
+              : 'Add Education'}
         </Button>
       </div>
 
@@ -358,12 +384,26 @@ export function DashboardExperiencePage() {
               )}
             >
               <GraduationCap className="w-3.5 h-3.5" />
-              Education ({education.length})
+              Education ({educationRows.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('certification')}
+              className={cn(
+                'flex items-center gap-2 px-3.5 py-1.5 rounded font-mono text-xs transition-colors',
+                activeTab === 'certification'
+                  ? 'bg-accent text-on-accent font-semibold'
+                  : 'bg-surface-2 text-text-muted border border-border hover:text-text'
+              )}
+            >
+              <Award className="w-3.5 h-3.5" />
+              Certifications ({certificationRows.length})
             </button>
           </div>
         </CardContent>
       </Card>
 
+      <AnimatedPanel key={activeTab}>
       {/* Experience Tab Content */}
       {activeTab === 'experience' && (
         <div className="space-y-4">
@@ -516,18 +556,18 @@ export function DashboardExperiencePage() {
                 </Button>
               </CardContent>
             </Card>
-          ) : education.length === 0 ? (
+          ) : educationRows.length === 0 ? (
             <Card className="border-border/80 bg-surface/90">
               <CardContent className="p-12 text-center text-text-muted font-mono text-xs space-y-3">
                 <GraduationCap className="w-8 h-8 mx-auto text-text-muted/60" />
                 <p>No education credentials recorded yet.</p>
-                <Button variant="primary" size="sm" onClick={() => handleOpenEduModal(null)}>
+                <Button variant="primary" size="sm" onClick={() => handleOpenEduModal(null, 'EDUCATION')}>
                   Add Education Credential
                 </Button>
               </CardContent>
             </Card>
           ) : (
-            education.map((eduItem) => (
+            educationRows.map((eduItem) => (
               <Card key={eduItem.id} className="border-border/80 bg-surface/90">
                 <CardContent className="p-5 flex flex-col md:flex-row md:items-start justify-between gap-4">
                   <div className="flex items-start gap-3.5 min-w-0 flex-1">
@@ -593,6 +633,105 @@ export function DashboardExperiencePage() {
           )}
         </div>
       )}
+
+      {activeTab === 'certification' && (
+        <div className="space-y-4">
+          {isLoadingEdu ? (
+            Array.from({ length: 2 }).map((_, i) => (
+              <Card key={i} className="border-border/80 bg-surface/90">
+                <CardContent className="p-5 space-y-3">
+                  <Skeleton className="h-5 w-40" />
+                  <Skeleton className="h-4 w-60" />
+                </CardContent>
+              </Card>
+            ))
+          ) : isErrorEdu ? (
+            <Card className="border-danger/60 bg-danger/10">
+              <CardContent className="p-8 text-center space-y-3">
+                <AlertCircle className="w-8 h-8 text-danger mx-auto" />
+                <p className="font-mono text-xs text-danger">
+                  Failed to load certifications: {errorEdu?.message || 'Server error'}
+                </p>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => refetchEdu()}
+                  leftIcon={<RotateCcw className="w-3.5 h-3.5" />}
+                >
+                  Retry
+                </Button>
+              </CardContent>
+            </Card>
+          ) : certificationRows.length === 0 ? (
+            <Card className="border-border/80 bg-surface/90">
+              <CardContent className="p-12 text-center text-text-muted font-mono text-xs space-y-3">
+                <Award className="w-8 h-8 mx-auto text-text-muted/60" />
+                <p>No certifications recorded yet.</p>
+                <Button
+                  variant="primary"
+                  size="sm"
+                  onClick={() => handleOpenEduModal(null, 'CERTIFICATION')}
+                >
+                  Add Certification
+                </Button>
+              </CardContent>
+            </Card>
+          ) : (
+            certificationRows.map((eduItem) => (
+              <Card key={eduItem.id} className="border-border/80 bg-surface/90">
+                <CardContent className="p-5 flex flex-col md:flex-row md:items-start justify-between gap-4">
+                  <div className="flex items-start gap-3.5 min-w-0 flex-1">
+                    <div className="rounded-lg bg-surface-2 p-2 text-accent shrink-0 mt-0.5">
+                      <Award className="w-4 h-4" />
+                    </div>
+                    <div className="space-y-1.5 min-w-0 flex-1">
+                      <h2 className="font-mono text-base font-bold text-text">{eduItem.degree}</h2>
+                      <p className="font-mono text-xs text-accent font-semibold">{eduItem.institution}</p>
+                      {eduItem.field_of_study ? (
+                        <p className="font-mono text-xs text-text-muted">{eduItem.field_of_study}</p>
+                      ) : null}
+                      <div className="font-mono text-xs text-text-muted">
+                        {eduItem.start_year}
+                        {eduItem.end_year ? ` — ${eduItem.end_year}` : ''}
+                      </div>
+                      {eduItem.description ? (
+                        <p className="font-sans text-xs text-text/80 whitespace-pre-wrap leading-relaxed mt-2">
+                          {eduItem.description}
+                        </p>
+                      ) : null}
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-1.5 shrink-0 self-end md:self-start">
+                    <button
+                      type="button"
+                      onClick={() => handleOpenEduModal(eduItem)}
+                      className="p-1.5 rounded border border-border hover:border-accent text-text-muted hover:text-accent transition-colors"
+                      title="Edit certification"
+                    >
+                      <PencilLine className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setDeleteTarget({
+                          type: 'education',
+                          id: eduItem.id,
+                          title: `${eduItem.degree} from ${eduItem.institution}`,
+                        })
+                      }
+                      className="p-1.5 rounded border border-border hover:border-danger text-text-muted hover:text-danger transition-colors cursor-pointer"
+                      title="Delete certification"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </CardContent>
+              </Card>
+            ))
+          )}
+        </div>
+      )}
+      </AnimatedPanel>
 
       {/* Experience Create/Edit Modal */}
       <Modal
@@ -724,7 +863,15 @@ export function DashboardExperiencePage() {
       <Modal
         isOpen={eduModalOpen}
         onClose={() => setEduModalOpen(false)}
-        title={editingEdu ? 'Edit Education Credential' : 'New Education Credential'}
+        title={
+          isCertForm
+            ? editingEdu
+              ? 'Edit Certification'
+              : 'New Certification'
+            : editingEdu
+              ? 'Edit Education Credential'
+              : 'New Education Credential'
+        }
         maxWidth="max-w-xl"
         footer={
           <>
@@ -737,32 +884,35 @@ export function DashboardExperiencePage() {
               loading={createEduMutation.isPending || updateEduMutation.isPending}
               onClick={eduForm.handleSubmit(onSubmitEdu)}
             >
-              Save Education
+              {isCertForm ? 'Save Certification' : 'Save Education'}
             </Button>
           </>
         }
       >
         <form onSubmit={eduForm.handleSubmit(onSubmitEdu)} className="space-y-4">
+          <input type="hidden" {...eduForm.register('entry_type')} />
           <Input
-            label="Institution / University"
+            label={isCertForm ? 'Issuing organization' : 'Institution / University'}
             required
-            placeholder="e.g., University of Dhaka / Stanford University"
+            placeholder={
+              isCertForm ? 'e.g., AWS, Google, freeCodeCamp' : 'e.g., University of Dhaka'
+            }
             error={eduForm.formState.errors.institution?.message}
             {...eduForm.register('institution')}
           />
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Input
-              label="Degree"
+              label={isCertForm ? 'Certificate name' : 'Degree'}
               required
-              placeholder="e.g., BSc, International A Levels, MSc"
+              placeholder={isCertForm ? 'e.g., Solutions Architect Associate' : 'e.g., BSc, MSc'}
               error={eduForm.formState.errors.degree?.message}
               {...eduForm.register('degree')}
             />
 
             <Input
-              label="Field of Study"
-              required
+              label={isCertForm ? 'Focus area (optional)' : 'Field of Study'}
+              required={!isCertForm}
               placeholder="e.g., Computer Science and Engineering"
               error={eduForm.formState.errors.field_of_study?.message}
               {...eduForm.register('field_of_study')}

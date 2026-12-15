@@ -20,6 +20,8 @@ class Profile(TimeStampedModel):
     linkedin_url = models.URLField(blank=True)
     x_url = models.URLField(blank=True)
     website_url = models.URLField(blank=True)
+    leetcode_url = models.URLField(blank=True)
+    codechef_url = models.URLField(blank=True)
     years_of_experience = models.PositiveIntegerField(default=0)
     is_available_for_hire = models.BooleanField(default=True)
     hero_pitch = models.CharField(max_length=255, blank=True)

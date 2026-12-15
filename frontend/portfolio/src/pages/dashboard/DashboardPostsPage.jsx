@@ -22,6 +22,7 @@ import Button from '../../components/ui/Button';
 import DataTable from '../../components/dashboard/DataTable';
 import ConfirmModal from '../../components/dashboard/ConfirmModal';
 import Pagination from '../../components/ui/Pagination';
+import AnimatedPanel from '../../components/ui/AnimatedPanel';
 import { toast } from 'sonner';
 import { cn } from '../../utils/cn';
 
@@ -272,17 +273,18 @@ export function DashboardPostsPage() {
         </CardContent>
       </Card>
 
-      {/* DataTable */}
-      <DataTable
-        columns={columns}
-        data={postsList}
-        isLoading={isLoading}
-        isError={isError}
-        error={error}
-        onRetry={refetch}
-        emptyMessage="No posts found matching the filter."
-        keyField="id"
-      />
+      <AnimatedPanel key={`posts-page-${page}-${statusFilter}-${searchQuery}`}>
+        <DataTable
+          columns={columns}
+          data={postsList}
+          isLoading={isLoading}
+          isError={isError}
+          error={error}
+          onRetry={refetch}
+          emptyMessage="No posts found matching the filter."
+          keyField="id"
+        />
+      </AnimatedPanel>
 
       {/* Pagination */}
       {!isLoading && !isError && totalCount > pageSize && (

@@ -35,6 +35,8 @@ class ProfileView(APIView):
                 "linkedin_url": "",
                 "x_url": "",
                 "website_url": "",
+                "leetcode_url": "",
+                "codechef_url": "",
                 "years_of_experience": 0,
                 "is_available_for_hire": True,
                 "hero_pitch": "",

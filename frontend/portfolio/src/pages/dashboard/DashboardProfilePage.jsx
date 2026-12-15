@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import * as z from 'zod';
 import {
@@ -9,7 +9,6 @@ import {
   X,
   FileText,
   UploadCloud,
-  CheckCircle2,
   AlertCircle,
   ExternalLink,
 } from 'lucide-react';
@@ -27,6 +26,18 @@ import { handleServerFormErrors } from '../../utils/formErrors';
 import { toast } from 'sonner';
 import { cn } from '../../utils/cn';
 
+function resumeFileNameFromUrl(url) {
+  if (!url) return 'resume.pdf';
+  try {
+    const path = new URL(url, window.location.origin).pathname;
+    const base = path.split('/').pop();
+    return base ? decodeURIComponent(base) : 'resume.pdf';
+  } catch {
+    const base = String(url).split('/').pop();
+    return base ? decodeURIComponent(base) : 'resume.pdf';
+  }
+}
+
 const profileSchema = z.object({
   full_name: z.string().min(1, 'Full name is required').max(150),
   headline: z.string().min(1, 'Headline is required').max(255),
@@ -41,7 +52,8 @@ const profileSchema = z.object({
   github_url: z.string().url('Must be a valid URL').or(z.literal('')).optional(),
   linkedin_url: z.string().url('Must be a valid URL').or(z.literal('')).optional(),
   x_url: z.string().url('Must be a valid URL').or(z.literal('')).optional(),
-  website_url: z.string().url('Must be a valid URL').or(z.literal('')).optional(),
+  leetcode_url: z.string().url('Must be a valid URL').or(z.literal('')).optional(),
+  codechef_url: z.string().url('Must be a valid URL').or(z.literal('')).optional(),
 });
 
 const passwordSchema = z
@@ -64,9 +76,11 @@ export function DashboardProfilePage() {
   const [avatarFile, setAvatarFile] = useState(null);
   const [initialAvatarUrl, setInitialAvatarUrl] = useState(null);
 
-  const [resumeFile, setResumeFile] = useState(null);
   const [initialResumeUrl, setInitialResumeUrl] = useState(null);
   const [resumeError, setResumeError] = useState(null);
+  const [resumeDeleting, setResumeDeleting] = useState(false);
+  const [resumeUploading, setResumeUploading] = useState(false);
+  const resumeInputRef = useRef(null);
 
   // Dynamic typed_roles list
   const [typedRoles, setTypedRoles] = useState([]);
@@ -94,7 +108,8 @@ export function DashboardProfilePage() {
       github_url: '',
       linkedin_url: '',
       x_url: '',
-      website_url: '',
+      leetcode_url: '',
+      codechef_url: '',
     },
   });
 
@@ -130,11 +145,15 @@ export function DashboardProfilePage() {
         github_url: profile.github_url || '',
         linkedin_url: profile.linkedin_url || '',
         x_url: profile.x_url || '',
-        website_url: profile.website_url || '',
+        leetcode_url: profile.leetcode_url || '',
+        codechef_url: profile.codechef_url || '',
       });
 
       if (profile.avatar) setInitialAvatarUrl(profile.avatar);
+      else setInitialAvatarUrl(null);
+
       if (profile.resume) setInitialResumeUrl(profile.resume);
+      else setInitialResumeUrl(null);
 
       if (Array.isArray(profile.typed_roles)) {
         setTypedRoles(profile.typed_roles);
@@ -156,24 +175,84 @@ export function DashboardProfilePage() {
     setTypedRoles(typedRoles.filter((r) => r !== roleToRemove));
   };
 
-  // Resume upload validation (.pdf, max 5 MB per SPEC B-21)
-  const handleResumeChange = (e) => {
+  const openResumePicker = () => {
+    if (resumeUploading || resumeDeleting) return;
+    setResumeError(null);
+    resumeInputRef.current?.click();
+  };
+
+  const syncResumeFromProfile = (data) => {
+    setInitialResumeUrl(data?.resume || null);
+    setResumeError(null);
+    if (resumeInputRef.current) resumeInputRef.current.value = '';
+  };
+
+  const uploadResumeFile = async (file) => {
+    setResumeUploading(true);
+    setResumeError(null);
+    try {
+      const formData = new FormData();
+      formData.append('resume', file);
+      const updated = await updateProfileMutation.mutateAsync(formData);
+      syncResumeFromProfile(updated);
+      toast.success('Resume saved.');
+    } catch {
+      setResumeError('Upload failed. Try again.');
+      toast.error('Could not upload resume.');
+    } finally {
+      setResumeUploading(false);
+    }
+  };
+
+  // Resume upload (.pdf, max 5 MB per SPEC B-21) — saves immediately on pick
+  const handleResumeChange = async (e) => {
     setResumeError(null);
     const file = e.target.files?.[0];
     if (!file) return;
 
     if (!file.name.toLowerCase().endsWith('.pdf')) {
-      setResumeError('Resume must be a PDF document (.pdf).');
+      setResumeError('Resume must be a PDF (.pdf).');
+      e.target.value = '';
       return;
     }
 
-    const maxBytes = 5 * 1024 * 1024; // 5 MB
+    if (file.size < 1024) {
+      setResumeError('That file looks empty. Choose a real PDF.');
+      e.target.value = '';
+      return;
+    }
+
+    const maxBytes = 5 * 1024 * 1024;
     if (file.size > maxBytes) {
-      setResumeError(`File size (${(file.size / (1024 * 1024)).toFixed(1)} MB) exceeds 5 MB limit.`);
+      setResumeError(`File is too large (max 5 MB).`);
+      e.target.value = '';
       return;
     }
 
-    setResumeFile(file);
+    await uploadResumeFile(file);
+    e.target.value = '';
+  };
+
+  const resumeBusy = resumeUploading || resumeDeleting;
+
+  const handleDeleteResume = async () => {
+    if (!initialResumeUrl) return;
+    const confirmed = window.confirm('Remove this resume? The download button on the home page will be hidden.');
+    if (!confirmed) return;
+
+    setResumeDeleting(true);
+    setResumeError(null);
+    try {
+      const formData = new FormData();
+      formData.append('clear_resume', 'true');
+      const updated = await updateProfileMutation.mutateAsync(formData);
+      syncResumeFromProfile(updated);
+      toast.success('Resume removed.');
+    } catch {
+      toast.error('Could not remove resume. Try again.');
+    } finally {
+      setResumeDeleting(false);
+    }
   };
 
   // Profile submission
@@ -201,12 +280,13 @@ export function DashboardProfilePage() {
       formData.append('avatar', avatarFile);
     }
 
-    if (resumeFile instanceof File) {
-      formData.append('resume', resumeFile);
-    }
-
     try {
-      await updateProfileMutation.mutateAsync(formData);
+      const updated = await updateProfileMutation.mutateAsync(formData);
+      syncResumeFromProfile(updated);
+      if (avatarFile instanceof File && updated?.avatar) {
+        setInitialAvatarUrl(updated.avatar);
+        setAvatarFile(null);
+      }
       toast.success('Profile details updated successfully.');
     } catch (err) {
       handleServerFormErrors(err, setProfileError, 'Failed to update profile.');
@@ -431,10 +511,16 @@ export function DashboardProfilePage() {
                       {...registerProfile('x_url')}
                     />
                     <Input
-                      label="Personal Website URL"
-                      placeholder="https://..."
-                      error={profileErrors.website_url?.message}
-                      {...registerProfile('website_url')}
+                      label="LeetCode URL"
+                      placeholder="https://leetcode.com/u/..."
+                      error={profileErrors.leetcode_url?.message}
+                      {...registerProfile('leetcode_url')}
+                    />
+                    <Input
+                      label="CodeChef URL"
+                      placeholder="https://www.codechef.com/users/..."
+                      error={profileErrors.codechef_url?.message}
+                      {...registerProfile('codechef_url')}
                     />
                   </div>
                 </div>
@@ -480,50 +566,90 @@ export function DashboardProfilePage() {
           {/* Resume Upload Card */}
           <Card className="border-border/80 bg-surface/90">
             <CardContent className="p-5 space-y-4">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2 text-accent font-mono text-xs font-semibold uppercase">
-                  <FileText className="w-3.5 h-3.5" />
-                  <span>Resume Document</span>
-                </div>
-                {initialResumeUrl && (
-                  <a
-                    href={initialResumeUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="flex items-center gap-1 font-mono text-[10px] text-accent hover:underline"
-                  >
-                    View Current <ExternalLink className="w-2.5 h-2.5" />
-                  </a>
-                )}
+              <div className="flex items-center gap-2 text-accent font-mono text-xs font-semibold uppercase">
+                <FileText className="w-3.5 h-3.5" />
+                <span>Resume Document</span>
               </div>
 
-              <div className="space-y-2">
-                <label className="font-mono text-xs font-medium text-text-muted block">
-                  Upload PDF (max 5 MB)
-                </label>
-                <div className="relative">
-                  <input
-                    type="file"
-                    accept=".pdf"
-                    onChange={handleResumeChange}
-                    className="block w-full text-xs font-mono text-text file:mr-3 file:py-2 file:px-3 file:rounded file:border-0 file:text-xs file:font-mono file:bg-surface-2 file:text-text hover:file:bg-surface-2/80 cursor-pointer"
-                  />
-                </div>
+              <input
+                ref={resumeInputRef}
+                type="file"
+                accept=".pdf"
+                onChange={handleResumeChange}
+                className="sr-only"
+                tabIndex={-1}
+                aria-hidden
+              />
 
-                {resumeFile && (
-                  <div className="flex items-center gap-2 p-2 rounded bg-surface-2/80 border border-border/60 font-mono text-xs text-text">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-success shrink-0" />
-                    <span className="truncate">{resumeFile.name}</span>
-                    <span className="text-[10px] text-text-muted">
-                      ({(resumeFile.size / (1024 * 1024)).toFixed(1)} MB)
-                    </span>
+              {initialResumeUrl ? (
+                <div className="rounded-lg border border-border/70 bg-surface-2/50 p-3 space-y-3">
+                  <div className="flex items-start gap-2 font-mono text-xs text-text">
+                    <FileText className="w-4 h-4 text-accent shrink-0 mt-0.5" />
+                    <div className="min-w-0 flex-1">
+                      <p className="text-[10px] uppercase tracking-wide text-text-muted">Your resume</p>
+                      <p className="font-semibold truncate" title={resumeFileNameFromUrl(initialResumeUrl)}>
+                        {resumeFileNameFromUrl(initialResumeUrl)}
+                      </p>
+                    </div>
                   </div>
-                )}
+                  {resumeUploading ? (
+                    <p className="font-mono text-xs text-accent">Uploading…</p>
+                  ) : null}
+                  <div className="flex flex-wrap gap-2">
+                    <a href={initialResumeUrl} target="_blank" rel="noopener noreferrer" className="inline-flex">
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        size="sm"
+                        leftIcon={<ExternalLink className="w-3.5 h-3.5" />}
+                        disabled={resumeBusy}
+                      >
+                        View PDF
+                      </Button>
+                    </a>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      leftIcon={<UploadCloud className="w-3.5 h-3.5" />}
+                      loading={resumeUploading}
+                      disabled={resumeBusy}
+                      onClick={openResumePicker}
+                    >
+                      Replace
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      leftIcon={<X className="w-3.5 h-3.5" />}
+                      loading={resumeDeleting}
+                      disabled={resumeBusy}
+                      onClick={handleDeleteResume}
+                      className="text-danger border-danger/40 hover:bg-danger/10 hover:text-danger"
+                    >
+                      Delete
+                    </Button>
+                  </div>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  <p className="font-mono text-xs text-text-muted">No resume yet. PDF only, max 5 MB.</p>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    leftIcon={<UploadCloud className="w-3.5 h-3.5" />}
+                    loading={resumeUploading}
+                    disabled={resumeBusy}
+                    onClick={openResumePicker}
+                  >
+                    Upload PDF
+                  </Button>
+                </div>
+              )}
 
-                {resumeError && (
-                  <p className="font-mono text-xs text-danger mt-1">{resumeError}</p>
-                )}
-              </div>
+              {resumeError ? <p className="font-mono text-xs text-danger">{resumeError}</p> : null}
             </CardContent>
           </Card>
 

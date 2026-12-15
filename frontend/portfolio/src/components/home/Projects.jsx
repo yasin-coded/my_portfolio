@@ -13,12 +13,20 @@ import { FaGithub } from "react-icons/fa";
 import api from "../../api/axios";
 import { useProjects } from "../../hooks/useResourceQueries";
 import Pagination from "../ui/Pagination";
+import AnimatedPanel from "../ui/AnimatedPanel";
 import { Card, CardContent } from "../ui/Card";
 import Badge from "../ui/Badge";
 import Button from "../ui/Button";
 import Skeleton from "../ui/Skeleton";
 import { formatMonthYear } from "../../utils/formatDate";
 import ErrorBoundary from "../ui/ErrorBoundary";
+import {
+  SectionKicker,
+  SectionDescription,
+  ShellHeading,
+  CmdKeyword,
+  CmdString,
+} from "./TerminalSectionHeading";
 
 const CATEGORIES = [
   { id: "ALL", label: "All Projects" },
@@ -30,15 +38,20 @@ const CATEGORIES = [
 ];
 
 const PAGE_SIZE = 9;
+const Q = {
+  page: 'projects_page',
+  search: 'projects_search',
+  category: 'projects_category',
+};
 
 export function Projects() {
   const [searchParams, setSearchParams] = useSearchParams();
   const sectionRef = useRef(null);
 
   // ── Read state from URL ─────────────────────────────────────────
-  const currentPage = Math.max(1, parseInt(searchParams.get('page') || '1', 10));
-  const searchQuery = searchParams.get('search') || '';
-  const selectedCategory = searchParams.get('category') || 'ALL';
+  const currentPage = Math.max(1, parseInt(searchParams.get(Q.page) || '1', 10));
+  const searchQuery = searchParams.get(Q.search) || '';
+  const selectedCategory = searchParams.get(Q.category) || 'ALL';
 
   // ── Helpers to update URL ───────────────────────────────────────
   function setParam(key, value) {
@@ -49,7 +62,17 @@ export function Projects() {
       } else {
         next.delete(key);
       }
-      next.delete('page');
+      next.delete(Q.page);
+      return next;
+    });
+  }
+
+  function clearProjectFilters() {
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.delete(Q.page);
+      next.delete(Q.search);
+      next.delete(Q.category);
       return next;
     });
   }
@@ -58,9 +81,9 @@ export function Projects() {
     setSearchParams((prev) => {
       const next = new URLSearchParams(prev);
       if (page <= 1) {
-        next.delete('page');
+        next.delete(Q.page);
       } else {
-        next.set('page', String(page));
+        next.set(Q.page, String(page));
       }
       return next;
     });
@@ -123,17 +146,13 @@ export function Projects() {
         <div className="flex flex-col gap-10">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div className="flex flex-col gap-2">
-              <div className="flex items-center gap-2 font-mono text-xs text-accent uppercase tracking-widest">
-                <FolderGit2 className="w-3.5 h-3.5" />
-                <span>// 03. featured_work</span>
-              </div>
-              <h2 className="font-mono text-2xl sm:text-3xl font-bold text-text">
-                $ ls -la /projects/
-              </h2>
-              <p className="text-text-muted text-sm font-mono">
-                // Production web apps, open-source libraries, and backend
-                systems.
-              </p>
+              <SectionKicker icon={FolderGit2} index="03" label="featured_work" />
+              <ShellHeading>
+                <CmdKeyword>ls</CmdKeyword> <CmdString>projects/</CmdString>
+              </ShellHeading>
+              <SectionDescription>
+                Production web apps, open-source libraries, and backend systems.
+              </SectionDescription>
             </div>
 
             <div className="relative w-full md:w-72">
@@ -141,7 +160,7 @@ export function Projects() {
               <input
                 type="text"
                 value={searchQuery}
-                onChange={(e) => setParam('search', e.target.value)}
+                onChange={(e) => setParam(Q.search, e.target.value)}
                 placeholder="grep project_name..."
                 className="w-full bg-surface-2/60 border border-border/80 rounded-md pl-9 pr-4 py-2 font-mono text-xs text-text placeholder:text-text-muted/60 focus:outline-none focus:border-accent transition-colors"
               />
@@ -159,7 +178,7 @@ export function Projects() {
                 <button
                   key={id}
                   type="button"
-                  onClick={() => setParam('category', id)}
+                  onClick={() => setParam(Q.category, id)}
                   className={`font-mono text-xs px-3.5 py-1.5 rounded-full border transition-all duration-150 ${
                     isActive
                       ? "bg-accent text-on-accent border-accent font-semibold shadow-sm"
@@ -172,6 +191,7 @@ export function Projects() {
             })}
           </div>
 
+          <AnimatedPanel key={`projects-p${currentPage}-c${selectedCategory}-q${searchQuery}`}>
           {isLoading ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 relative z-10">
               {[1, 2, 3].map((n) => (
@@ -204,7 +224,7 @@ export function Projects() {
                 <Button
                   variant="outline"
                   size="sm"
-                  onClick={() => setSearchParams({})}
+                  onClick={clearProjectFilters}
                 >
                   Clear filters
                 </Button>
@@ -338,6 +358,7 @@ export function Projects() {
               ))}
             </div>
           )}
+          </AnimatedPanel>
 
           {/* ── Pagination ──────────────────────────────────────── */}
           {!isLoading && !isError && (

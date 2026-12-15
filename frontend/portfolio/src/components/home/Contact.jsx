@@ -18,6 +18,14 @@ import { Card, CardHeader, CardTitle, CardContent } from '../ui/Card';
 import Input from '../ui/Input';
 import Button from '../ui/Button';
 import ErrorBoundary from '../ui/ErrorBoundary';
+import { heroCtaClass } from '../../styles/heroCta';
+import {
+  SectionKicker,
+  SectionDescription,
+  ShellHeading,
+  CmdKeyword,
+  CmdString,
+} from './TerminalSectionHeading';
 
 export function Contact() {
   const [submitted, setSubmitted] = useState(false);
@@ -83,25 +91,25 @@ export function Contact() {
       <section id="contact" className="scroll-mt-20 py-20 border-t border-border/40">
         <div className="flex flex-col gap-10">
           <div className="flex flex-col gap-2">
-            <div className="flex items-center gap-2 font-mono text-xs text-accent uppercase tracking-widest">
-              <Send className="w-3.5 h-3.5" />
-              <span>// 05. initiate_handshake</span>
-            </div>
-            <h2 className="font-mono text-2xl sm:text-3xl font-bold text-text">
-              $ echo &quot;message&quot; &gt; /dev/contact
-            </h2>
-            <p className="text-text-muted text-sm font-mono">
-              // Have a question, project proposal, or collaboration idea? Send a transmission.
-            </p>
+            <SectionKicker icon={Send} index="05" label="initiate_handshake" />
+            <ShellHeading>
+              <CmdKeyword>send</CmdKeyword> <CmdString>message</CmdString>
+            </ShellHeading>
+            <SectionDescription>
+              Have a question, project proposal, or collaboration idea? Send a transmission.
+            </SectionDescription>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             <div className="lg:col-span-5 flex flex-col gap-6">
               <Card className="border-border/80 bg-surface/90">
                 <CardHeader className="py-3 px-4 bg-surface-2/40 border-b border-border/60">
-                  <CardTitle as="h3" className="text-sm text-accent flex items-center gap-2">
-                    <Terminal className="w-4 h-4" />
-                    <span>// connection_endpoints</span>
+                  <CardTitle as="h3" className="text-sm flex items-center gap-2">
+                    <Terminal className="w-4 h-4 text-accent shrink-0" aria-hidden />
+                    <span className="vk-cmd-comment font-mono">
+                      <span className="vk-cmd-comment-mark">//</span>{' '}
+                      <span className="vk-cmd-comment-label">connection_endpoints</span>
+                    </span>
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="p-5 flex flex-col gap-6 font-mono text-sm">
@@ -263,9 +271,16 @@ export function Contact() {
                         )}
                       </div>
 
-                      <div className="flex items-center justify-end">
-                        <Button type="submit" variant="primary" size="md" disabled={isSubmitting}>
-                          {isSubmitting ? 'Sending...' : 'Send Message'}
+                      <div className="flex flex-wrap justify-end">
+                        <Button
+                          type="submit"
+                          variant="primary"
+                          size="md"
+                          className={heroCtaClass}
+                          loading={isSubmitting}
+                          disabled={isSubmitting}
+                        >
+                          send(message)
                         </Button>
                       </div>
                     </form>

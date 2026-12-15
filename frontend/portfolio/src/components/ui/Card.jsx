@@ -5,7 +5,7 @@ const Card = forwardRef(({ className, hoverable = false, children, ...props }, r
   <div
     ref={ref}
     className={cn(
-      'bg-surface border border-border rounded-lg text-text shadow-sm transition-all duration-200 overflow-hidden',
+      'vk-light-panel bg-surface border border-border rounded-lg text-text shadow-sm transition-all duration-200 overflow-hidden',
       hoverable && 'hover:border-accent/50 hover:shadow-md hover:-translate-y-0.5',
       className
     )}

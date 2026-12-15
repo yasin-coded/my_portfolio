@@ -65,7 +65,7 @@ export function SkillGrid() {
         return (
           <div
             key={group.id}
-            className="h-full rounded-lg border border-border bg-surface p-5 flex flex-col justify-between font-mono text-xs sm:text-sm shadow-sm transition-colors duration-150"
+            className="vk-light-panel h-full rounded-lg border border-border bg-surface p-5 flex flex-col justify-between font-mono text-xs sm:text-sm shadow-sm transition-colors duration-150"
           >
             {/* Top header lines */}
             <div className="flex flex-col gap-4">
@@ -98,29 +98,14 @@ export function SkillGrid() {
                       {/* Chips in flex-wrap row */}
                       <div className="flex flex-wrap gap-2">
                         {sec.skills.map((skill) => (
-                          <div
+                          <span
                             key={skill.id}
-                            title={`${skill.name}, ${skill.proficiency}%`}
-                            aria-label={`${skill.name}, ${skill.proficiency}%`}
-                            className="group relative inline-flex items-center px-2.5 py-1.5 rounded bg-surface-2 border border-accent/50 hover:border-accent-hover transition-colors duration-150 overflow-hidden cursor-default select-none pb-2"
+                            className="group inline-flex items-center px-2.5 py-1.5 rounded bg-surface-2 border border-accent/50 hover:border-accent-hover transition-colors duration-150 cursor-default select-none"
                           >
                             <span className="font-mono text-xs text-text group-hover:text-accent-hover transition-colors duration-150">
                               &quot;{skill.name}&quot;
                             </span>
-
-                            {/* 2px proficiency bar along bottom edge */}
-                            <div
-                              className="absolute bottom-0 left-0 right-0 h-[2px] bg-border overflow-hidden"
-                              aria-hidden="true"
-                            >
-                              <div
-                                className="h-full bg-accent group-hover:bg-accent-hover transition-[width] duration-200 ease-out motion-reduce:transition-none"
-                                style={{
-                                  width: `${Math.min(100, Math.max(0, skill.proficiency))}%`,
-                                }}
-                              />
-                            </div>
-                          </div>
+                          </span>
                         ))}
                       </div>
                     </div>

@@ -30,6 +30,7 @@ import DataTable from '../../components/dashboard/DataTable';
 import ConfirmModal from '../../components/dashboard/ConfirmModal';
 import ImageUploader from '../../components/dashboard/ImageUploader';
 import Pagination from '../../components/ui/Pagination';
+import AnimatedPanel from '../../components/ui/AnimatedPanel';
 import { handleServerFormErrors } from '../../utils/formErrors';
 import { toast } from 'sonner';
 import { cn } from '../../utils/cn';
@@ -451,17 +452,18 @@ export function DashboardProjectsPage() {
         </CardContent>
       </Card>
 
-      {/* Projects DataTable */}
-      <DataTable
-        columns={columns}
-        data={projectsList}
-        isLoading={isLoading}
-        isError={isError}
-        error={error}
-        onRetry={refetch}
-        emptyMessage="No projects found matching current filter."
-        keyField="id"
-      />
+      <AnimatedPanel key={`projects-page-${page}-${categoryFilter}-${searchQuery}`}>
+        <DataTable
+          columns={columns}
+          data={projectsList}
+          isLoading={isLoading}
+          isError={isError}
+          error={error}
+          onRetry={refetch}
+          emptyMessage="No projects found matching current filter."
+          keyField="id"
+        />
+      </AnimatedPanel>
 
       {/* Pagination */}
       {!isLoading && !isError && totalCount > pageSize && (

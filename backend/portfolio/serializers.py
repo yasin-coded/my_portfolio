@@ -137,6 +137,7 @@ class EducationSerializer(serializers.ModelSerializer):
         model = Education
         fields = [
             'id',
+            'entry_type',
             'institution',
             'degree',
             'field_of_study',
