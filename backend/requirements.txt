@@ -7,3 +7,4 @@ pillow>=12.3.0
 python-decouple>=3.8
 psycopg>=3.3.6
 gunicorn>=23.0.0,<24.0
+whitenoise>=6.8.0,<7.0
