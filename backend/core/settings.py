@@ -28,6 +28,9 @@ INSTALLED_APPS = [
     'django.contrib.contenttypes',
     'django.contrib.sessions',
     'django.contrib.messages',
+    # Before cloudinary_storage: core.management.commands.collectstatic shadows the
+    # package command so WhiteNoise can collect to STATIC_ROOT (media-only Cloudinary).
+    'core.apps.CoreConfig',
 ] + (
     ['cloudinary_storage', 'cloudinary'] if _CLOUDINARY_CONFIGURED else []
 ) + [
@@ -41,7 +44,6 @@ INSTALLED_APPS = [
     'django_filters',
 
     # Local apps
-    'core.apps.CoreConfig',
     'accounts.apps.AccountsConfig',
     'user_profile.apps.UserProfileConfig',
     'portfolio.apps.PortfolioConfig',
@@ -147,6 +149,9 @@ STORAGES = {
         'BACKEND': 'whitenoise.storage.CompressedStaticFilesStorage',
     },
 }
+# django-cloudinary-storage 0.3.0 collectstatic references STATICFILES_STORAGE (legacy).
+# Mirror STORAGES so WhiteNoise stays the static backend; media-only Cloudinary unchanged.
+STATICFILES_STORAGE = STORAGES['staticfiles']['BACKEND']
 
 if _CLOUDINARY_CONFIGURED:
     CLOUDINARY_STORAGE = {
