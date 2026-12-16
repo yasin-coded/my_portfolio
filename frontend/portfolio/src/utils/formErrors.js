@@ -9,10 +9,19 @@ import { toast } from 'sonner';
  * @param {string} [fallbackMessage] - Fallback toast text
  */
 export function handleServerFormErrors(error, setError, fallbackMessage = 'Validation failed') {
-  const data = error?.response?.data;
+  if (!error?.response) {
+    const msg =
+      error?.code === 'ERR_NETWORK'
+        ? 'Cannot reach the API. Start the Django server and check VITE_API_URL in frontend/portfolio/.env.'
+        : error?.message || fallbackMessage;
+    toast.error(msg);
+    return msg;
+  }
 
-  if (!data || typeof data !== 'object') {
-    const msg = error?.response?.data?.detail || error?.message || fallbackMessage;
+  const data = error.response.data;
+  if (!data || typeof data !== 'object' || Array.isArray(data)) {
+    const detail = typeof data === 'string' ? data : data?.detail;
+    const msg = detail || error.message || fallbackMessage;
     toast.error(msg);
     return msg;
   }

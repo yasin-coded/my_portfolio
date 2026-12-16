@@ -45,7 +45,7 @@ const profileSchema = z.object({
   email: z.string().email('Invalid email address'),
   phone: z.string().min(1, 'Phone is required').max(50),
   location: z.string().min(1, 'Location is required').max(150),
-  logo_text: z.string().min(1, 'Logo text is required').max(50),
+  logo_text: z.string().max(50),
   hero_pitch: z.string().max(255).optional(),
   years_of_experience: z.coerce.number().min(0).default(0),
   is_available_for_hire: z.boolean().default(true),
@@ -103,7 +103,7 @@ export function DashboardProfilePage() {
       email: '',
       phone: '',
       location: '',
-      logo_text: 'yasin',
+      logo_text: '',
       hero_pitch: '',
       years_of_experience: 0,
       is_available_for_hire: true,
@@ -141,7 +141,7 @@ export function DashboardProfilePage() {
         email: profile.email || '',
         phone: profile.phone || '',
         location: profile.location || '',
-        logo_text: profile.logo_text || 'yasin',
+        logo_text: profile.logo_text || '',
         hero_pitch: profile.hero_pitch || '',
         years_of_experience: profile.years_of_experience ?? 0,
         is_available_for_hire: Boolean(profile.is_available_for_hire),
@@ -200,9 +200,9 @@ export function DashboardProfilePage() {
       const updated = await updateProfileMutation.mutateAsync(formData);
       syncResumeFromProfile(updated);
       toast.success('Resume saved.');
-    } catch {
-      setResumeError('Upload failed. Try again.');
-      toast.error('Could not upload resume.');
+    } catch (err) {
+      const msg = handleServerFormErrors(err, null, 'Could not upload resume.');
+      setResumeError(msg);
     } finally {
       setResumeUploading(false);
     }
@@ -252,8 +252,8 @@ export function DashboardProfilePage() {
       const updated = await updateProfileMutation.mutateAsync(formData);
       syncResumeFromProfile(updated);
       toast.success('Resume removed.');
-    } catch {
-      toast.error('Could not remove resume. Try again.');
+    } catch (err) {
+      handleServerFormErrors(err, null, 'Could not remove resume.');
     } finally {
       setResumeDeleting(false);
     }
@@ -263,10 +263,22 @@ export function DashboardProfilePage() {
   const onSubmitProfile = async (values) => {
     const parsed = profileSchema.safeParse(values);
     if (!parsed.success) {
+      const messages = [];
       parsed.error.issues.forEach((issue) => {
         const field = issue.path[0];
         setProfileError(field, { type: 'manual', message: issue.message });
+        if (field) {
+          messages.push(`${field}: ${issue.message}`);
+        } else {
+          messages.push(issue.message);
+        }
       });
+      toast.error(
+        messages.length > 0
+          ? messages.slice(0, 3).join(' | ') +
+              (messages.length > 3 ? ` (+${messages.length - 3} more)` : '')
+          : 'Please fix the highlighted profile fields.'
+      );
       return;
     }
 

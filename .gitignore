@@ -1,10 +1,58 @@
-venv
-.env
+# ─── Python / Django ─────────────────────────────────────────────────────────
+venv/
+.venv/
 __pycache__/
-dist/
+*.py[cod]
+*$py.class
+.Python
+*.egg-info/
+.eggs/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
 db.sqlite3
+*.sqlite3
+staticfiles/
+backend/staticfiles/
 media/
+backend/backups/
+backend/.runserver.pid
+*.pid
+
+# ─── Secrets & local env (never commit) ───────────────────────────────────────
+.env
+.env.*
+!.env.example
+!**/.env.example
+backend/.env
+frontend/portfolio/.env
+
+# ─── Node / frontend build ───────────────────────────────────────────────────
+node_modules/
+dist/
+frontend/portfolio/dist/
+frontend/portfolio/dist-ssr/
+
+# ─── OS & editors ────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+!.vscode/extensions.json
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# ─── Cursor / local design artifacts ─────────────────────────────────────────
+.cursor/
+design/
+
+# ─── Personal planning (optional local-only; remove lines to track in git) ───
 AGENTS.md
 SPEC.md
 PLAN.md
-node_modules/

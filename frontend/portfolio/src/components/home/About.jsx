@@ -12,7 +12,6 @@ import {
   Award,
 } from 'lucide-react';
 import api from '../../api/axios';
-import localProfile from '../../data/profile';
 import { Card, CardHeader, CardTitle, CardContent } from '../ui/Card';
 import Badge from '../ui/Badge';
 import Skeleton from '../ui/Skeleton';
@@ -65,9 +64,9 @@ export function About() {
     staleTime: 1000 * 60 * 5,
   });
 
-  const bioText = profile?.bio || profile?.hero_pitch || localProfile.description;
-  const yearsExp = profile?.years_of_experience ?? 3;
-  const location = profile?.location || 'Dhaka, Bangladesh';
+  const bioText = profile?.bio?.trim() || profile?.hero_pitch?.trim() || '';
+  const yearsExp = profile?.years_of_experience ?? 0;
+  const location = profile?.location?.trim() || '—';
   const isAvailable = profile ? parseIsAvailableForHire(profile.is_available_for_hire) : true;
 
   const educationEntries = education.filter(
@@ -106,8 +105,12 @@ export function About() {
                 <Skeleton className="h-4 w-5/6" />
                 <Skeleton className="h-4 w-4/6" />
               </div>
-            ) : (
+            ) : bioText ? (
               <CollapsibleBio text={bioText} />
+            ) : (
+              <p className="font-mono text-sm text-text-muted">
+                // add your bio in dashboard profile
+              </p>
             )}
 
             {/* Quick Metrics Bar */}

@@ -14,6 +14,8 @@ import {
   Sun,
   Moon,
 } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
+import api from '../../api/axios';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
 import { useDashboardStats } from '../../hooks/useDashboardData';
@@ -25,6 +27,13 @@ export function DashboardLayout() {
   const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
   const { data: stats } = useDashboardStats();
+  const { data: profile } = useQuery({
+    queryKey: ['profile'],
+    queryFn: async () => { const r = await api.get('/profile/'); return r.data; },
+    staleTime: 1000 * 60 * 10,
+  });
+  const shellUser =
+    profile?.logo_text?.trim() || user?.username || 'owner';
 
   const handleLogout = async () => {
     await logout();
@@ -67,7 +76,9 @@ export function DashboardLayout() {
             title="Go to website home page"
           >
             <span className="w-2.5 h-2.5 rounded-full bg-accent animate-pulse" />
-            <span className="font-mono text-sm font-bold text-text">root@yasin</span>
+            <span className="font-mono text-sm font-bold text-text">
+              root@{shellUser}
+            </span>
           </Link>
           <div className="flex items-center gap-1">
             <button
@@ -93,10 +104,10 @@ export function DashboardLayout() {
             <button
               type="button"
               onClick={handleLogout}
-              className="p-1.5 rounded hover:bg-danger/10 text-danger transition-colors md:hidden"
+              className="vk-exit-terminal p-1.5 rounded transition-colors md:hidden border border-transparent"
               title="Exit Terminal"
             >
-              <LogOut className="w-4 h-4" />
+              <LogOut className="w-4 h-4" aria-hidden />
             </button>
           </div>
         </div>
@@ -150,8 +161,8 @@ export function DashboardLayout() {
             variant="ghost"
             size="sm"
             onClick={handleLogout}
-            leftIcon={<LogOut className="w-4 h-4" />}
-            className="w-full justify-start text-danger hover:text-danger hover:bg-danger/10"
+            leftIcon={<LogOut className="w-4 h-4" aria-hidden />}
+            className="vk-exit-terminal w-full justify-start"
           >
             Exit Terminal
           </Button>

@@ -38,7 +38,7 @@ export function Navbar() {
     },
     staleTime: 1000 * 60 * 10,
   });
-  const logoText = profile?.logo_text || 'yasin';
+  const logoText = profile?.logo_text?.trim() || '';
 
   // ── Scroll spy + hash (single-page sections) ────────────────────
   useEffect(() => {
@@ -111,10 +111,11 @@ export function Navbar() {
             className="flex items-center gap-1.5 font-mono text-base sm:text-lg font-bold text-text hover:text-accent transition-colors select-none"
           >
             <span className="text-accent">$</span>
-            {profileLoading
-              ? <Skeleton className="h-5 w-24" />
-              : <span>{logoText}</span>
-            }
+            {profileLoading ? (
+              <Skeleton className="h-5 w-24" />
+            ) : (
+              <span>{logoText || '—'}</span>
+            )}
             <span
               className="inline-block w-2.5 h-4 sm:h-5 bg-accent ml-0.5 animate-blink"
               aria-hidden="true"

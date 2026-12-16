@@ -231,6 +231,22 @@ html.light .vk-open-to-work-badge.vk-open-to-work--false {
   color: #ffffff !important;
 }
 
+button.vk-exit-terminal,
+button.vk-exit-terminal span,
+button.vk-exit-terminal svg {
+  color: var(--vk-status-red) !important;
+}
+
+button.vk-exit-terminal:hover {
+  background-color: color-mix(in srgb, var(--vk-status-red) 14%, transparent);
+}
+
+button.vk-exit-terminal:hover,
+button.vk-exit-terminal:hover span,
+button.vk-exit-terminal:hover svg {
+  color: var(--vk-status-red-fill) !important;
+}
+
 .vk-glass-panel {
   background: color-mix(in srgb, var(--surface) 55%, transparent);
   backdrop-filter: blur(14px);

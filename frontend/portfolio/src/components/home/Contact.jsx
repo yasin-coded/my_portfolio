@@ -83,8 +83,8 @@ export function Contact() {
     }
   };
 
-  const email = profile?.email || 'contact@example.com';
-  const location = profile?.location || 'Dhaka, Bangladesh';
+  const email = profile?.email?.trim() || '';
+  const location = profile?.location?.trim() || '—';
 
   return (
     <ErrorBoundary>
@@ -118,16 +118,26 @@ export function Contact() {
                   </p>
 
                   <div className="flex flex-col gap-4">
-                    <a
-                      href={`mailto:${email}`}
-                      className="flex items-center gap-3 p-3 rounded-lg bg-surface-2/60 border border-border/50 text-text hover:text-accent hover:border-accent/40 transition-colors group"
-                    >
-                      <Mail className="w-4 h-4 text-accent shrink-0" />
-                      <div className="truncate">
-                        <p className="text-[11px] text-text-muted">Primary Mailbox</p>
-                        <p className="font-semibold text-xs sm:text-sm truncate">{email}</p>
+                    {email ? (
+                      <a
+                        href={`mailto:${email}`}
+                        className="flex items-center gap-3 p-3 rounded-lg bg-surface-2/60 border border-border/50 text-text hover:text-accent hover:border-accent/40 transition-colors group"
+                      >
+                        <Mail className="w-4 h-4 text-accent shrink-0" />
+                        <div className="truncate">
+                          <p className="text-[11px] text-text-muted">Primary Mailbox</p>
+                          <p className="font-semibold text-xs sm:text-sm truncate">{email}</p>
+                        </div>
+                      </a>
+                    ) : (
+                      <div className="flex items-center gap-3 p-3 rounded-lg bg-surface-2/60 border border-border/50 text-text-muted">
+                        <Mail className="w-4 h-4 shrink-0 opacity-60" />
+                        <div>
+                          <p className="text-[11px]">Primary Mailbox</p>
+                          <p className="font-mono text-xs">// set email in dashboard profile</p>
+                        </div>
                       </div>
-                    </a>
+                    )}
 
                     <div className="flex items-center gap-3 p-3 rounded-lg bg-surface-2/60 border border-border/50 text-text">
                       <MapPin className="w-4 h-4 text-accent shrink-0" />

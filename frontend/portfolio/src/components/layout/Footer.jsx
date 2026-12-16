@@ -26,7 +26,7 @@ export function Footer() {
     staleTime: 1000 * 60 * 10,
   });
 
-  const fullName = profile?.full_name || 'Portfolio Owner';
+  const fullName = profile?.full_name?.trim() || '—';
 
   const socials = [
     { href: profile?.github_url,   icon: FaGithub,   label: 'GitHub' },

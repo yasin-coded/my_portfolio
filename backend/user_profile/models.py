@@ -6,8 +6,9 @@ from core.models import TimeStampedModel
 class Profile(TimeStampedModel):
     """
     Singleton profile model representing the portfolio owner.
-    SPEC B-2: exactly one row, enforced in save() or clean().
+    SPEC B-2: exactly one row, enforced via singleton_id (unique) and clean().
     """
+    singleton_id = models.PositiveSmallIntegerField(default=1, unique=True, editable=False)
     full_name = models.CharField(max_length=150)
     headline = models.CharField(max_length=255)
     bio = models.TextField()
@@ -27,15 +28,22 @@ class Profile(TimeStampedModel):
     is_available_for_hire = models.BooleanField(default=True)
     hero_pitch = models.CharField(max_length=255, blank=True)
     typed_roles = models.JSONField(default=list, blank=True, help_text="List of strings for typing effect in hero")
-    logo_text = models.CharField(max_length=50, default="yasin")
+    logo_text = models.CharField(max_length=50, default="", blank=True)
 
     def clean(self):
         super().clean()
-        if Profile.objects.exclude(pk=self.pk).exists():
-            raise ValidationError("A Profile instance already exists. Only one singleton profile is permitted.")
+        others = Profile.objects.all()
+        if self.pk is not None:
+            others = others.exclude(pk=self.pk)
+        if others.exists():
+            raise ValidationError(
+                "A Profile instance already exists. Only one singleton profile is permitted."
+            )
 
     def save(self, *args, **kwargs):
-        self.full_clean()
+        # Singleton only — full field rules run in ProfileSerializer on write.
+        # full_clean() here blocked resume/avatar-only PATCH on an incomplete profile row.
+        self.clean()
         super().save(*args, **kwargs)
 
     def __str__(self):

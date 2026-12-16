@@ -1,3 +1,6 @@
+import json
+
+from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import serializers
 from user_profile.models import Profile
 from core.utils import validate_image_file, validate_pdf_file
@@ -54,6 +57,18 @@ class ProfileSerializer(serializers.ModelSerializer):
     def validate_is_available_for_hire(self, value):
         return self._coerce_bool(value)
 
+    def validate_typed_roles(self, value):
+        if isinstance(value, str):
+            try:
+                value = json.loads(value)
+            except json.JSONDecodeError as exc:
+                raise serializers.ValidationError('typed_roles must be valid JSON.') from exc
+        if not isinstance(value, list):
+            raise serializers.ValidationError('typed_roles must be a list.')
+        if not all(isinstance(item, str) for item in value):
+            raise serializers.ValidationError('Each typed role must be a string.')
+        return value
+
     def create(self, validated_data):
         validated_data.pop('clear_resume', None)
         return super().create(validated_data)
@@ -66,13 +81,21 @@ class ProfileSerializer(serializers.ModelSerializer):
         return super().update(instance, validated_data)
 
     def validate_avatar(self, value):
-        if value:
+        if not value:
+            return value
+        try:
             validate_image_file(value)
+        except DjangoValidationError as exc:
+            raise serializers.ValidationError(exc.messages) from exc
         return value
 
     def validate_resume(self, value):
-        if value:
+        if not value:
+            return value
+        try:
             validate_pdf_file(value)
+        except DjangoValidationError as exc:
+            raise serializers.ValidationError(exc.messages) from exc
         return value
 
     def to_representation(self, instance):

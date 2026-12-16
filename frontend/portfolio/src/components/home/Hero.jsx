@@ -3,8 +3,8 @@ import { useQuery } from '@tanstack/react-query';
 import { Terminal, User, FileText, MapPin } from 'lucide-react';
 import { cn } from '../../utils/cn';
 import api from '../../api/axios';
-import localProfile from '../../data/profile.js';
 import Button from '../ui/Button';
+import Skeleton from '../ui/Skeleton';
 import { heroCtaClass } from '../../styles/heroCta';
 import { parseIsAvailableForHire } from '../../utils/profileAvailability';
 
@@ -32,14 +32,23 @@ function useTypingEffect(lines, speed = 38) {
 
 /* ── Code-window card ────────────────────────────────────────────────── */
 function CodeWindow({ name, role, focus }) {
+  const safeName = name ?? '';
+  const safeRole = role ?? '';
+  const focusBlock =
+    focus.length > 0
+      ? [
+          '    focus = [',
+          ...focus.map((f, i) => `        "${f}"${i < focus.length - 1 ? ',' : ''}`),
+          '    ]',
+        ]
+      : ['    focus = []'];
+
   const lines = [
-    `class Developer:`,
-    `    name  = "${name}"`,
-    `    role  = "${role}"`,
-    `    focus = [`,
-    ...focus.map((f, i) => `        "${f}"${i < focus.length - 1 ? ',' : ''}`),
-    `    ]`,
-    `print(Developer())`,
+    'class Developer:',
+    `    name  = "${safeName}"`,
+    `    role  = "${safeRole}"`,
+    ...focusBlock,
+    'print(Developer())',
   ];
 
   const { displayed, done } = useTypingEffect(lines);
@@ -115,7 +124,11 @@ function SyntaxHighlight({ text, showCursor = false }) {
 const PROFILE_TIME_ZONE = 'Asia/Dhaka';
 
 function formatLocationTwoLines(location) {
-  const parts = (location || 'Dhaka, Bangladesh')
+  const trimmed = (location || '').trim();
+  if (!trimmed) {
+    return { line1: '—', line2: null };
+  }
+  const parts = trimmed
     .split(',')
     .map((p) => p.trim())
     .filter(Boolean);
@@ -223,24 +236,25 @@ function ProfilePortrait({ src, name, location, openToWork }) {
 
 /* ── Main Hero section ───────────────────────────────────────────────── */
 export function Hero() {
-  const { data: apiProfile } = useQuery({
+  const { data: apiProfile, isLoading: profileLoading } = useQuery({
     queryKey: ['profile'],
     queryFn: async () => { const r = await api.get('/profile/'); return r.data; },
     staleTime: 1000 * 60 * 10,
   });
 
-  // Merge: API wins over local fallback
+  const typedRoles = Array.isArray(apiProfile?.typed_roles)
+    ? apiProfile.typed_roles.filter((r) => typeof r === 'string' && r.trim())
+    : [];
+
   const p = {
-    name:       apiProfile?.full_name   ?? localProfile.name,
-    role:       apiProfile?.headline    ?? localProfile.role,
-    focus:      localProfile.focus,           // only in local file
-    description:apiProfile?.hero_pitch  ?? localProfile.description,
-    photo:      apiProfile?.avatar      ?? localProfile.photo,
-    openToWork: apiProfile
-      ? parseIsAvailableForHire(apiProfile.is_available_for_hire)
-      : localProfile.openToWork,
-    location: apiProfile?.location ?? 'Dhaka, Bangladesh',
-    resumeUrl: apiProfile?.resume ? apiProfile.resume : null,
+    name: apiProfile?.full_name?.trim() || '',
+    role: apiProfile?.headline?.trim() || '',
+    focus: typedRoles,
+    description: apiProfile?.hero_pitch?.trim() || apiProfile?.bio?.trim() || '',
+    photo: apiProfile?.avatar || null,
+    openToWork: apiProfile ? parseIsAvailableForHire(apiProfile.is_available_for_hire) : false,
+    location: apiProfile?.location?.trim() || '',
+    resumeUrl: apiProfile?.resume || null,
   };
 
   const scrollTo = (id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
@@ -254,7 +268,11 @@ export function Hero() {
 
         {/* ── Left column ── */}
         <div className="flex flex-col gap-8 order-2 lg:order-1">
-          <CodeWindow name={p.name} role={p.role} focus={p.focus} />
+          {profileLoading ? (
+            <Skeleton className="h-52 w-full rounded-lg" />
+          ) : (
+            <CodeWindow name={p.name} role={p.role} focus={p.focus} />
+          )}
 
           {/* Headline + description + CTAs */}
           <div className="flex flex-col gap-5 animate-fade-up" style={{ animationDelay: '0.3s' }}>
@@ -262,16 +280,27 @@ export function Hero() {
               <p className="font-mono text-xs text-accent mb-2 tracking-widest uppercase">
                 // Hello, I&rsquo;m
               </p>
-              <h1 className="font-mono text-3xl sm:text-4xl font-bold text-text leading-tight tracking-tight">
-                {p.name}
-                <br />
-                <span className="text-accent">{p.role}</span>
-              </h1>
+              {profileLoading ? (
+                <>
+                  <Skeleton className="h-9 w-56 mb-2" />
+                  <Skeleton className="h-9 w-40" />
+                </>
+              ) : (
+                <h1 className="font-mono text-3xl sm:text-4xl font-bold text-text leading-tight tracking-tight">
+                  {p.name || '—'}
+                  <br />
+                  <span className="text-accent">{p.role || '—'}</span>
+                </h1>
+              )}
             </div>
 
-            <p className="text-text-muted text-base leading-relaxed max-w-md font-sans">
-              {p.description}
-            </p>
+            {profileLoading ? (
+              <Skeleton className="h-16 w-full max-w-md" />
+            ) : p.description ? (
+              <p className="text-text-muted text-base leading-relaxed max-w-md font-sans">
+                {p.description}
+              </p>
+            ) : null}
 
             <div className="flex flex-wrap gap-3">
               <Button
