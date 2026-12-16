@@ -52,6 +52,7 @@ const profileSchema = z.object({
   github_url: z.string().url('Must be a valid URL').or(z.literal('')).optional(),
   linkedin_url: z.string().url('Must be a valid URL').or(z.literal('')).optional(),
   x_url: z.string().url('Must be a valid URL').or(z.literal('')).optional(),
+  facebook_url: z.string().url('Must be a valid URL').or(z.literal('')).optional(),
   leetcode_url: z.string().url('Must be a valid URL').or(z.literal('')).optional(),
   codechef_url: z.string().url('Must be a valid URL').or(z.literal('')).optional(),
 });
@@ -109,6 +110,7 @@ export function DashboardProfilePage() {
       github_url: '',
       linkedin_url: '',
       x_url: '',
+      facebook_url: '',
       leetcode_url: '',
       codechef_url: '',
     },
@@ -146,6 +148,7 @@ export function DashboardProfilePage() {
         github_url: profile.github_url || '',
         linkedin_url: profile.linkedin_url || '',
         x_url: profile.x_url || '',
+        facebook_url: profile.facebook_url || '',
         leetcode_url: profile.leetcode_url || '',
         codechef_url: profile.codechef_url || '',
       });
@@ -522,6 +525,12 @@ export function DashboardProfilePage() {
                       placeholder="https://x.com/..."
                       error={profileErrors.x_url?.message}
                       {...registerProfile('x_url')}
+                    />
+                    <Input
+                      label="Facebook URL"
+                      placeholder="https://facebook.com/..."
+                      error={profileErrors.facebook_url?.message}
+                      {...registerProfile('facebook_url')}
                     />
                     <Input
                       label="LeetCode URL"

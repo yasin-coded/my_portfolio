@@ -34,6 +34,7 @@ class ProfileView(APIView):
                 "github_url": "",
                 "linkedin_url": "",
                 "x_url": "",
+                "facebook_url": "",
                 "website_url": "",
                 "leetcode_url": "",
                 "codechef_url": "",

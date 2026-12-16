@@ -38,7 +38,7 @@ export function Navbar() {
     },
     staleTime: 1000 * 60 * 10,
   });
-  const logoText = 'yasin';
+  const logoText = profile?.logo_text || 'yasin';
 
   // ── Scroll spy + hash (single-page sections) ────────────────────
   useEffect(() => {
@@ -131,7 +131,7 @@ export function Navbar() {
                 className={cn(
                   'px-3 py-1.5 rounded-md font-mono text-xs lg:text-sm transition-colors duration-150',
                   isHomePage && activeSection === id
-                    ? 'text-accent font-semibold bg-surface-2'
+                    ? 'vk-nav-link--active text-accent font-semibold bg-surface-2'
                     : 'text-text-muted hover:text-text hover:bg-surface-2/60'
                 )}
               >

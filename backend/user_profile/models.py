@@ -19,6 +19,7 @@ class Profile(TimeStampedModel):
     github_url = models.URLField(blank=True)
     linkedin_url = models.URLField(blank=True)
     x_url = models.URLField(blank=True)
+    facebook_url = models.URLField(blank=True)
     website_url = models.URLField(blank=True)
     leetcode_url = models.URLField(blank=True)
     codechef_url = models.URLField(blank=True)

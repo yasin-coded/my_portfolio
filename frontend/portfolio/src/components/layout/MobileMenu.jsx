@@ -77,7 +77,7 @@ export function MobileMenu({
                 className={cn(
                   'group flex items-center justify-between px-5 py-3.5 rounded-lg font-mono text-base transition-all duration-150 border min-h-[48px]',
                   isActive
-                    ? 'bg-accent/15 border-accent text-accent font-semibold shadow-sm shadow-accent/10'
+                    ? 'vk-nav-mobile--active font-semibold shadow-sm shadow-accent/10'
                     : 'bg-surface/80 border-border/70 text-text hover:bg-surface-2 hover:border-accent/50 hover:text-accent'
                 )}
               >
@@ -85,7 +85,7 @@ export function MobileMenu({
                   <span
                     className={cn(
                       'text-xs transition-colors',
-                      isActive ? 'text-accent' : 'text-text-muted group-hover:text-accent'
+                      isActive ? 'text-inherit opacity-90' : 'text-text-muted group-hover:text-accent'
                     )}
                   >
                     $
@@ -95,7 +95,7 @@ export function MobileMenu({
                 <span
                   className={cn(
                     'text-xs font-mono tracking-wider transition-colors',
-                    isActive ? 'text-accent' : 'text-text-muted group-hover:text-accent'
+                    isActive ? 'text-inherit opacity-80' : 'text-text-muted group-hover:text-accent'
                   )}
                 >
                   0{index + 1}

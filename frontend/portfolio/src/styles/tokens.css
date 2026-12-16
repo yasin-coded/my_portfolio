@@ -56,11 +56,11 @@
   --vk-py-punct: #778da9;
   --vk-py-muted: #415a77;
   --vk-status-green: #28c840;
-  --vk-status-red: #ff5f57;
+  --vk-status-red: #ff2a2a;
   --vk-status-green-fill: #1a7f37;
   --vk-status-green-fill-border: #145f2a;
-  --vk-status-red-fill: #d64545;
-  --vk-status-red-fill-border: #a83232;
+  --vk-status-red-fill: #e82222;
+  --vk-status-red-fill-border: #b81212;
 }
 
 .vk-cmd-prompt {
@@ -293,6 +293,125 @@ html.light .vk-light-panel {
   background-color: #28c840;
 }
 
+/* Hero portrait + location card — deeper glow in light */
+.vk-hero-portrait-glow {
+  box-shadow: 0 0 90px 12px color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+html.light .vk-hero-portrait-glow {
+  box-shadow:
+    0 0 56px 18px rgb(13 27 42 / 0.28),
+    0 0 24px 6px rgb(27 38 59 / 0.22);
+}
+
+.vk-hero-info-card {
+  box-shadow: 0 0 48px 10px color-mix(in srgb, var(--accent) 28%, transparent);
+  --tw-ring-color: color-mix(in srgb, var(--accent) 40%, transparent);
+}
+
+html.light .vk-hero-info-card {
+  border-color: rgb(13 27 42 / 0.2) !important;
+  --tw-ring-color: rgb(13 27 42 / 0.22);
+  box-shadow:
+    0 0 40px 14px rgb(13 27 42 / 0.26),
+    0 16px 40px -12px rgb(13 27 42 / 0.2),
+    0 0 0 1px rgb(13 27 42 / 0.12);
+}
+
+/* profile.py code window */
+.vk-code-window {
+  box-shadow:
+    0 28px 56px -14px rgb(0 0 0 / 0.55),
+    0 16px 32px -12px rgb(0 0 0 / 0.4);
+}
+
+html.light .vk-code-window {
+  box-shadow:
+    0 28px 56px -14px rgb(13 27 42 / 0.38),
+    0 16px 32px -12px rgb(13 27 42 / 0.28);
+}
+
+.vk-code-window-title {
+  color: color-mix(in srgb, var(--text) 92%, var(--accent-hover));
+  font-weight: 500;
+}
+
+html.light .vk-code-window-title {
+  color: #778da9;
+}
+
+/* Navbar active link — lighter label in dark mode */
+html.dark .vk-nav-link--active {
+  color: #e0e1dd;
+}
+
+html.dark .vk-nav-mobile--active {
+  color: #e0e1dd;
+  border-color: color-mix(in srgb, #e0e1dd 45%, var(--accent));
+  background-color: color-mix(in srgb, #e0e1dd 12%, var(--surface-2));
+}
+
+/* Skill chips */
+.vk-skill-chip {
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+
+html.light .vk-skill-chip:hover {
+  background-color: #0d1b2a;
+  border-color: #0d1b2a;
+}
+
+html.light .vk-skill-chip:hover .vk-skill-chip-label {
+  color: #ffffff;
+}
+
+html.dark .vk-skill-chip:hover {
+  background-color: #e0e1dd;
+  border-color: #e0e1dd;
+}
+
+html.dark .vk-skill-chip:hover .vk-skill-chip-label {
+  color: #0d1b2a;
+}
+
+/* Footer system status — alternate light / dark red */
+.vk-system-status-dot {
+  background-color: #ff4a4a;
+  animation: vk-status-red-blink 1s step-end infinite;
+}
+
+@keyframes vk-status-red-blink {
+  0%, 49% {
+    background-color: #ff5c5c;
+  }
+  50%, 100% {
+    background-color: #c91414;
+  }
+}
+
+/* Social matrix (contact + footer) */
+.vk-social-matrix-link {
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+
+html.light .vk-social-matrix-link:hover {
+  background-color: #0d1b2a;
+  border-color: #0d1b2a;
+  color: #ffffff;
+}
+
+html.dark .vk-social-matrix-link:hover {
+  background-color: #e0e1dd;
+  border-color: #e0e1dd;
+  color: #0d1b2a;
+}
+
 @keyframes blink {
   0%, 49% { opacity: 1; }
   50%, 100% { opacity: 0; }
@@ -324,5 +443,10 @@ html.light .vk-light-panel {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  .vk-system-status-dot {
+    animation: none;
+    background-color: #ff4a4a;
   }
 }

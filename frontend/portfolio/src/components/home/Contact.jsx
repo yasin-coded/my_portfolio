@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useQuery } from '@tanstack/react-query';
-import { FaGithub, FaLinkedin, FaXTwitter } from 'react-icons/fa6';
+import { FaGithub, FaLinkedin, FaXTwitter, FaFacebook } from 'react-icons/fa6';
 import {
   Send,
   Mail,
@@ -146,7 +146,7 @@ export function Contact() {
                           href={profile.github_url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="p-2.5 rounded-lg bg-surface-2 border border-border/70 text-text hover:text-accent hover:border-accent/40 transition-colors"
+                          className="vk-social-matrix-link p-2.5 rounded-lg bg-surface-2 border border-border/70 text-text"
                           aria-label="GitHub profile"
                         >
                           <FaGithub className="w-4 h-4" />
@@ -157,7 +157,7 @@ export function Contact() {
                           href={profile.linkedin_url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="p-2.5 rounded-lg bg-surface-2 border border-border/70 text-text hover:text-accent hover:border-accent/40 transition-colors"
+                          className="vk-social-matrix-link p-2.5 rounded-lg bg-surface-2 border border-border/70 text-text"
                           aria-label="LinkedIn profile"
                         >
                           <FaLinkedin className="w-4 h-4" />
@@ -168,10 +168,21 @@ export function Contact() {
                           href={profile.x_url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="p-2.5 rounded-lg bg-surface-2 border border-border/70 text-text hover:text-accent hover:border-accent/40 transition-colors"
+                          className="vk-social-matrix-link p-2.5 rounded-lg bg-surface-2 border border-border/70 text-text"
                           aria-label="X profile"
                         >
                           <FaXTwitter className="w-4 h-4" />
+                        </a>
+                      )}
+                      {profile?.facebook_url && (
+                        <a
+                          href={profile.facebook_url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="vk-social-matrix-link p-2.5 rounded-lg bg-surface-2 border border-border/70 text-text"
+                          aria-label="Facebook profile"
+                        >
+                          <FaFacebook className="w-4 h-4" />
                         </a>
                       )}
                       {profile?.website_url && (
@@ -179,7 +190,7 @@ export function Contact() {
                           href={profile.website_url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="p-2.5 rounded-lg bg-surface-2 border border-border/70 text-text hover:text-accent hover:border-accent/40 transition-colors"
+                          className="vk-social-matrix-link p-2.5 rounded-lg bg-surface-2 border border-border/70 text-text"
                           aria-label="Personal Website"
                         >
                           <Globe className="w-4 h-4" />

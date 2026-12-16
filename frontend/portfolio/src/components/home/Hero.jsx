@@ -46,7 +46,7 @@ function CodeWindow({ name, role, focus }) {
   const fullText = lines.join('\n');
 
   return (
-    <div className="vk-light-panel w-full min-w-0 rounded-lg border border-border bg-surface shadow-lg overflow-hidden">
+    <div className="vk-code-window vk-light-panel w-full min-w-0 rounded-lg border border-border bg-surface overflow-hidden">
       {/* Window chrome */}
       <div className="flex items-center justify-between px-4 py-2.5 bg-surface-2 border-b border-border select-none">
         <div className="vk-mac-traffic" aria-hidden="true">
@@ -54,7 +54,7 @@ function CodeWindow({ name, role, focus }) {
           <span className="vk-mac-traffic__dot vk-mac-traffic__dot--minimize" />
           <span className="vk-mac-traffic__dot vk-mac-traffic__dot--zoom" />
         </div>
-        <span className="font-mono text-xs text-text-muted">profile.py</span>
+        <span className="vk-code-window-title font-mono text-xs">profile.py</span>
         <Terminal className="w-3.5 h-3.5 text-text-muted" />
       </div>
 
@@ -143,7 +143,6 @@ function useProfileLocalTime(timeZone = PROFILE_TIME_ZONE) {
     timeZone,
     hour: '2-digit',
     minute: '2-digit',
-    second: '2-digit',
     hour12: false,
   }).format(stamp);
 }
@@ -156,7 +155,7 @@ function ProfilePortrait({ src, name, location, openToWork }) {
   return (
     <div className="w-full max-w-[19rem] sm:max-w-[21rem] lg:max-w-[23rem] flex flex-col items-center shrink-0">
       <h2 className="sr-only">{name}</h2>
-      <div className="relative z-20 w-full aspect-square shadow-[0_0_90px_12px] shadow-accent/30 rounded-full">
+      <div className="vk-hero-portrait-glow relative z-20 w-full aspect-square rounded-full">
         {src ? (
           <img
             src={src}
@@ -185,7 +184,7 @@ function ProfilePortrait({ src, name, location, openToWork }) {
       </div>
 
       <div
-        className="vk-glass-panel vk-light-panel mt-6 sm:mt-7 w-[calc(100%+2.5rem)] sm:w-[calc(100%+3.5rem)] max-w-[min(100vw-2rem,28rem)] sm:max-w-[30rem] rounded-2xl border border-accent/35 px-5 py-4 sm:px-6 sm:py-4 shadow-[0_0_48px_10px] shadow-accent/28 ring-1 ring-accent/40 flex items-center justify-between gap-4 text-left"
+        className="vk-hero-info-card vk-glass-panel vk-light-panel mt-6 sm:mt-7 w-[calc(100%+2.5rem)] sm:w-[calc(100%+3.5rem)] max-w-[min(100vw-2rem,28rem)] sm:max-w-[30rem] rounded-2xl border border-accent/35 px-5 py-4 sm:px-6 sm:py-4 ring-1 ring-accent/40 flex items-center justify-between gap-4 text-left"
       >
         <div className="flex min-w-0 flex-1 items-center gap-2.5 pr-2">
           <MapPin

@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { FaGithub, FaLinkedin, FaXTwitter } from 'react-icons/fa6';
+import { FaGithub, FaLinkedin, FaXTwitter, FaFacebook } from 'react-icons/fa6';
 import { Globe, Mail } from 'lucide-react';
 import api from '../../api/axios';
 import PageContainer from './PageContainer';
@@ -31,6 +31,7 @@ export function Footer() {
   const socials = [
     { href: profile?.github_url,   icon: FaGithub,   label: 'GitHub' },
     { href: profile?.linkedin_url, icon: FaLinkedin, label: 'LinkedIn' },
+    { href: profile?.facebook_url, icon: FaFacebook, label: 'Facebook' },
     { href: profile?.x_url,        icon: FaXTwitter, label: 'X / Twitter' },
     { href: profile?.website_url,  icon: Globe,      label: 'Website' },
     { href: profile?.email ? `mailto:${profile.email}` : null, icon: Mail, label: 'Email' },
@@ -42,9 +43,9 @@ export function Footer() {
         <div className="flex flex-col md:flex-row items-center justify-between gap-6 pb-8 border-b border-border/60">
           <div className="flex flex-col items-center md:items-start gap-2 text-center md:text-left">
             <div className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-success animate-pulse" />
+              <span className="vk-system-status-dot w-2 h-2 rounded-full" aria-hidden />
               <span className="font-mono text-xs text-text-muted">
-                system_status: <span className="text-success font-semibold">nominal</span>
+                system_status: <span className="text-text font-semibold">nominal</span>
               </span>
             </div>
             <p className="font-mono text-xs text-text-muted">
@@ -61,7 +62,7 @@ export function Footer() {
                   target={href.startsWith('mailto') ? undefined : '_blank'}
                   rel="noopener noreferrer"
                   aria-label={label}
-                  className="p-2 rounded-md bg-surface-2 border border-border text-text-muted hover:text-accent hover:border-accent transition-colors"
+                  className="vk-social-matrix-link p-2 rounded-md bg-surface-2 border border-border text-text-muted"
                 >
                   <Icon className="w-4 h-4" />
                 </a>

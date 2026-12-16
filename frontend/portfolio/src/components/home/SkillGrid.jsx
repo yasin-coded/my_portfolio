@@ -100,9 +100,9 @@ export function SkillGrid() {
                         {sec.skills.map((skill) => (
                           <span
                             key={skill.id}
-                            className="group inline-flex items-center px-2.5 py-1.5 rounded bg-surface-2 border border-accent/50 hover:border-accent-hover transition-colors duration-150 cursor-default select-none"
+                            className="vk-skill-chip inline-flex items-center px-2.5 py-1.5 rounded bg-surface-2 border border-accent/50 cursor-default select-none"
                           >
-                            <span className="font-mono text-xs text-text group-hover:text-accent-hover transition-colors duration-150">
+                            <span className="vk-skill-chip-label font-mono text-xs text-text">
                               &quot;{skill.name}&quot;
                             </span>
                           </span>
