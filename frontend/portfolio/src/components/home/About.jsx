@@ -30,6 +30,7 @@ import {
   CmdString,
 } from './TerminalSectionHeading';
 import { formatDate, formatMonthYear } from '../../utils/formatDate';
+import { parseIsAvailableForHire } from '../../utils/profileAvailability';
 
 export function About() {
   const [activeTab, setActiveTab] = useState('experience');
@@ -67,7 +68,7 @@ export function About() {
   const bioText = profile?.bio || profile?.hero_pitch || localProfile.description;
   const yearsExp = profile?.years_of_experience ?? 3;
   const location = profile?.location || 'Dhaka, Bangladesh';
-  const isAvailable = profile?.is_available_for_hire ?? true;
+  const isAvailable = profile ? parseIsAvailableForHire(profile.is_available_for_hire) : true;
 
   const educationEntries = education.filter(
     (e) => (e.entry_type || 'EDUCATION') === 'EDUCATION',
@@ -93,7 +94,7 @@ export function About() {
           <CardHeader className="pb-4">
             <div className="flex items-center gap-2">
               <span className="w-2.5 h-2.5 rounded-full bg-accent animate-pulse" />
-              <CardTitle as="h3" className="text-base">
+              <CardTitle as="h3" className="text-base vk-section-title">
                 <CmdString>bio.txt</CmdString>
               </CardTitle>
             </div>

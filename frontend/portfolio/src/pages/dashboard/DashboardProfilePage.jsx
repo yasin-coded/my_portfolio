@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, Controller } from 'react-hook-form';
 import * as z from 'zod';
 import {
   User,
@@ -92,6 +92,7 @@ export function DashboardProfilePage() {
     handleSubmit: handleSubmitProfile,
     reset: resetProfile,
     setError: setProfileError,
+    control: profileControl,
     formState: { errors: profileErrors },
   } = useForm({
     defaultValues: {
@@ -141,7 +142,7 @@ export function DashboardProfilePage() {
         logo_text: profile.logo_text || 'yasin',
         hero_pitch: profile.hero_pitch || '',
         years_of_experience: profile.years_of_experience ?? 0,
-        is_available_for_hire: profile.is_available_for_hire ?? true,
+        is_available_for_hire: Boolean(profile.is_available_for_hire),
         github_url: profile.github_url || '',
         linkedin_url: profile.linkedin_url || '',
         x_url: profile.x_url || '',
@@ -267,11 +268,14 @@ export function DashboardProfilePage() {
     }
 
     const formData = new FormData();
-    Object.entries(values).forEach(([key, val]) => {
+    const saveValues = parsed.data;
+    Object.entries(saveValues).forEach(([key, val]) => {
+      if (key === 'is_available_for_hire') return;
       if (val !== undefined && val !== null) {
         formData.append(key, typeof val === 'boolean' ? String(val) : val);
       }
     });
+    formData.append('is_available_for_hire', saveValues.is_available_for_hire ? 'true' : 'false');
 
     // Append JSON list of typed roles
     formData.append('typed_roles', JSON.stringify(typedRoles));
@@ -477,11 +481,20 @@ export function DashboardProfilePage() {
                 </div>
 
                 <div className="flex items-center gap-2 pt-1">
-                  <input
-                    type="checkbox"
-                    id="hire_available"
-                    className="rounded border-border bg-surface-2 text-accent focus:ring-accent"
-                    {...registerProfile('is_available_for_hire')}
+                  <Controller
+                    name="is_available_for_hire"
+                    control={profileControl}
+                    render={({ field: { value, onChange, ref, name } }) => (
+                      <input
+                        type="checkbox"
+                        id="hire_available"
+                        ref={ref}
+                        name={name}
+                        checked={Boolean(value)}
+                        onChange={(e) => onChange(e.target.checked)}
+                        className="rounded border-border bg-surface-2 text-accent focus:ring-accent"
+                      />
+                    )}
                   />
                   <label htmlFor="hire_available" className="font-mono text-xs text-text select-none cursor-pointer">
                     Available for hire / taking new clients

@@ -26,7 +26,7 @@ export function CmdGlob({ children }) {
 
 export function SectionKicker({ icon: Icon, index, label }) {
   return (
-    <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-widest">
+    <div className="vk-section-kicker flex items-center gap-2 font-mono text-xs uppercase tracking-widest">
       {Icon ? <Icon className="w-3.5 h-3.5 text-accent shrink-0" aria-hidden /> : null}
       <span className="vk-cmd-comment">
         <span className="vk-cmd-comment-mark">//</span>{' '}
@@ -49,7 +49,7 @@ export function SectionTitle({ as: Tag = 'h2', className, children }) {
   return (
     <Tag
       className={cn(
-        'font-mono text-2xl sm:text-3xl font-bold text-text leading-snug tracking-tight',
+        'vk-section-title font-mono text-2xl sm:text-3xl font-bold text-text leading-snug tracking-tight',
         className,
       )}
     >
@@ -62,7 +62,7 @@ export function SectionSubheading({ className, children }) {
   return (
     <h3
       className={cn(
-        'font-mono text-lg sm:text-xl font-bold text-text flex items-center gap-2 leading-snug',
+        'vk-section-title font-mono text-lg sm:text-xl font-bold text-text flex items-center gap-2 leading-snug',
         className,
       )}
     >

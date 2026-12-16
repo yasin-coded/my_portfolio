@@ -1,10 +1,12 @@
 import { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Terminal, User, BadgeCheck, CircleX, FileText } from 'lucide-react';
+import { Terminal, User, FileText, MapPin } from 'lucide-react';
+import { cn } from '../../utils/cn';
 import api from '../../api/axios';
 import localProfile from '../../data/profile.js';
 import Button from '../ui/Button';
 import { heroCtaClass } from '../../styles/heroCta';
+import { parseIsAvailableForHire } from '../../utils/profileAvailability';
 
 /* ── Typing effect hook ──────────────────────────────────────────────── */
 function useTypingEffect(lines, speed = 38) {
@@ -47,17 +49,17 @@ function CodeWindow({ name, role, focus }) {
     <div className="vk-light-panel w-full min-w-0 rounded-lg border border-border bg-surface shadow-lg overflow-hidden">
       {/* Window chrome */}
       <div className="flex items-center justify-between px-4 py-2.5 bg-surface-2 border-b border-border select-none">
-        <div className="flex gap-1.5">
-          <span className="w-2.5 h-2.5 rounded-full bg-danger/80" />
-          <span className="w-2.5 h-2.5 rounded-full bg-warning/80" />
-          <span className="w-2.5 h-2.5 rounded-full bg-success/80" />
+        <div className="vk-mac-traffic" aria-hidden="true">
+          <span className="vk-mac-traffic__dot vk-mac-traffic__dot--close" />
+          <span className="vk-mac-traffic__dot vk-mac-traffic__dot--minimize" />
+          <span className="vk-mac-traffic__dot vk-mac-traffic__dot--zoom" />
         </div>
         <span className="font-mono text-xs text-text-muted">profile.py</span>
         <Terminal className="w-3.5 h-3.5 text-text-muted" />
       </div>
 
       {/* Code body — ghost layer matches final line layout (no extra padding below) */}
-      <div className="p-5 font-mono text-[13px] sm:text-sm text-text leading-[1.45]">
+      <div className="vk-profile-code p-5 font-mono text-[13px] sm:text-sm text-text leading-[1.45]">
         <div className="relative">
           <div className="invisible select-none pointer-events-none" aria-hidden="true">
             <SyntaxHighlight text={fullText} />
@@ -84,34 +86,72 @@ function SyntaxHighlight({ text, showCursor = false }) {
   return lines.map((line, li) => (
     <span key={li} className="block min-h-[1.45em] whitespace-pre">
       {line
-        .split(/(\b(?:class|print|Developer)\b|"[^"]*"|\[|\]|=|:)/g)
+        .split(
+          /(\bclass\b|\bprint\b|\bDeveloper\b|\b(?:name|role|focus)\b|"[^"]*"|\[|\]|=|:)/g,
+        )
         .filter((part) => part !== '')
         .map((part, pi) => {
           if (/^"/.test(part))
-            return <span key={pi} className="text-success">{part}</span>;
-          if (/^(class|print|Developer)$/.test(part))
-            return <span key={pi} className="text-accent font-semibold">{part}</span>;
+            return <span key={pi} className="vk-py-string">{part}</span>;
+          if (part === 'class')
+            return <span key={pi} className="vk-py-keyword">{part}</span>;
+          if (part === 'print')
+            return <span key={pi} className="vk-py-builtin">{part}</span>;
+          if (part === 'Developer')
+            return <span key={pi} className="vk-py-class">{part}</span>;
           if (/^(name|role|focus)$/.test(part))
-            return <span key={pi} className="text-text">{part}</span>;
+            return <span key={pi} className="vk-py-attr">{part}</span>;
           if (/^[=\[\]:]$/.test(part))
-            return <span key={pi} className="text-warning">{part}</span>;
-          return <span key={pi} className="text-text-muted">{part}</span>;
+            return <span key={pi} className="vk-py-punct">{part}</span>;
+          return <span key={pi} className="vk-py-muted">{part}</span>;
         })}
       {showCursor && li === lastIndex ? (
-        <span className="inline-block w-[0.55em] h-[1.1em] bg-accent align-middle ml-px animate-blink" />
+        <span className="vk-py-cursor inline-block w-[0.55em] h-[1.1em] align-middle ml-px animate-blink" />
       ) : null}
     </span>
   ));
 }
 
-function formatLocationLine(location) {
-  const base = (location || 'Dhaka, Bangladesh').trim();
-  return `${base.toUpperCase()} · UTC+6`;
+const PROFILE_TIME_ZONE = 'Asia/Dhaka';
+
+function formatLocationTwoLines(location) {
+  const parts = (location || 'Dhaka, Bangladesh')
+    .split(',')
+    .map((p) => p.trim())
+    .filter(Boolean);
+  if (parts.length <= 1) {
+    return { line1: (parts[0] || 'Dhaka').toUpperCase(), line2: null };
+  }
+  if (parts.length === 2) {
+    return { line1: parts[0].toUpperCase(), line2: parts[1].toUpperCase() };
+  }
+  return {
+    line1: parts.slice(0, -1).join(', ').toUpperCase(),
+    line2: parts[parts.length - 1].toUpperCase(),
+  };
+}
+
+function useProfileLocalTime(timeZone = PROFILE_TIME_ZONE) {
+  const [stamp, setStamp] = useState(() => new Date());
+
+  useEffect(() => {
+    const id = setInterval(() => setStamp(new Date()), 1000);
+    return () => clearInterval(id);
+  }, []);
+
+  return new Intl.DateTimeFormat('en-GB', {
+    timeZone,
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: false,
+  }).format(stamp);
 }
 
 /* ── Profile photo + info card (Tausif-style stack) ───────────────────── */
 function ProfilePortrait({ src, name, location, openToWork }) {
-  const locationLine = formatLocationLine(location);
+  const { line1: locationLine1, line2: locationLine2 } = formatLocationTwoLines(location);
+  const localTime = useProfileLocalTime();
 
   return (
     <div className="w-full max-w-[19rem] sm:max-w-[21rem] lg:max-w-[23rem] flex flex-col items-center shrink-0">
@@ -132,36 +172,51 @@ function ProfilePortrait({ src, name, location, openToWork }) {
           </div>
         )}
         <div
-          className={`absolute bottom-3 right-3 sm:bottom-4 sm:right-4 z-30 flex items-center justify-center w-10 h-10 sm:w-11 sm:h-11 rounded-full border-[3px] border-bg shadow-lg ${
-            openToWork ? 'bg-success text-bg' : 'bg-danger text-bg'
-          }`}
-          title={openToWork ? 'Available for work' : 'Not available for work'}
-        >
-          {openToWork ? (
-            <BadgeCheck className="w-5 h-5" strokeWidth={2.25} aria-hidden />
-          ) : (
-            <CircleX className="w-5 h-5" strokeWidth={2.25} aria-hidden />
+          className={cn(
+            'vk-open-to-work-badge absolute bottom-3 right-0 sm:bottom-4 z-30 font-mono text-[10px] sm:text-[11px] px-2.5 py-1 rounded-full shadow-lg select-none whitespace-nowrap border',
+            openToWork ? 'vk-open-to-work--true' : 'vk-open-to-work--false',
           )}
+        >
+          {openToWork ? 'open_to_work = True' : 'open_to_work = False'}
           <span className="sr-only">
             {openToWork ? 'Available for work' : 'Not available for work'}
           </span>
         </div>
       </div>
 
-      <div className="vk-light-panel mt-6 sm:mt-7 w-[calc(100%+2.5rem)] sm:w-[calc(100%+3.5rem)] max-w-[min(100vw-2rem,28rem)] sm:max-w-[30rem] rounded-2xl border border-border/50 bg-surface/75 backdrop-blur-md px-5 py-4 sm:px-6 sm:py-5 flex items-center justify-between gap-4">
-        <div className="min-w-0 flex-1 text-left">
-          <p className="font-sans text-lg sm:text-xl font-bold text-text leading-tight truncate">
-            {name}
+      <div
+        className="vk-glass-panel vk-light-panel mt-6 sm:mt-7 w-[calc(100%+2.5rem)] sm:w-[calc(100%+3.5rem)] max-w-[min(100vw-2rem,28rem)] sm:max-w-[30rem] rounded-2xl border border-accent/35 px-5 py-4 sm:px-6 sm:py-4 shadow-[0_0_48px_10px] shadow-accent/28 ring-1 ring-accent/40 flex items-center justify-between gap-4 text-left"
+      >
+        <div className="flex min-w-0 flex-1 items-center gap-2.5 pr-2">
+          <MapPin
+            className="h-4 w-4 shrink-0 text-accent sm:h-[1.125rem] sm:w-[1.125rem]"
+            aria-hidden="true"
+          />
+          <div className="min-w-0">
+            {locationLine2 ? (
+              <>
+                <p className="font-vk-display text-sm sm:text-base leading-tight text-text/85 uppercase">
+                  {locationLine1}
+                </p>
+                <p className="font-vk-display mt-0.5 text-lg sm:text-xl leading-tight text-text uppercase">
+                  {locationLine2}
+                </p>
+              </>
+            ) : (
+              <p className="font-vk-display text-lg sm:text-xl leading-tight text-text uppercase">
+                {locationLine1}
+              </p>
+            )}
+          </div>
+        </div>
+        <div className="flex shrink-0 flex-col justify-center text-right self-center">
+          <p className="font-sans text-[10px] font-light text-text-muted uppercase tracking-[0.2em] leading-none mb-1">
+            my time
           </p>
-          <p className="font-sans text-[11px] sm:text-xs text-text-muted uppercase tracking-[0.14em] mt-1.5 leading-snug">
-            {locationLine}
+          <p className="font-vk-display text-xl sm:text-2xl leading-none text-text tabular-nums whitespace-nowrap">
+            {localTime}
           </p>
         </div>
-        {openToWork ? (
-          <span className="shrink-0 rounded-full border border-accent/80 px-4 py-1.5 font-sans text-xs font-medium text-accent">
-            Remote
-          </span>
-        ) : null}
       </div>
     </div>
   );
@@ -182,7 +237,9 @@ export function Hero() {
     focus:      localProfile.focus,           // only in local file
     description:apiProfile?.hero_pitch  ?? localProfile.description,
     photo:      apiProfile?.avatar      ?? localProfile.photo,
-    openToWork: apiProfile?.is_available_for_hire ?? localProfile.openToWork,
+    openToWork: apiProfile
+      ? parseIsAvailableForHire(apiProfile.is_available_for_hire)
+      : localProfile.openToWork,
     location: apiProfile?.location ?? 'Dhaka, Bangladesh',
     resumeUrl: apiProfile?.resume ? apiProfile.resume : null,
   };
@@ -243,7 +300,7 @@ export function Hero() {
                     leftIcon={<FileText className="w-4 h-4" />}
                     className={heroCtaClass}
                   >
-                    download(cv)
+                    view(resume)
                   </Button>
                 </a>
               ) : null}

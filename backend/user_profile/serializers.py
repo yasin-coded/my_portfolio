@@ -50,6 +50,9 @@ class ProfileSerializer(serializers.ModelSerializer):
     def validate_clear_resume(self, value):
         return self._coerce_bool(value)
 
+    def validate_is_available_for_hire(self, value):
+        return self._coerce_bool(value)
+
     def create(self, validated_data):
         validated_data.pop('clear_resume', None)
         return super().create(validated_data)

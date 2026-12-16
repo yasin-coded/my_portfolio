@@ -100,9 +100,9 @@ export function Contact() {
             </SectionDescription>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            <div className="lg:col-span-5 flex flex-col gap-6">
-              <Card className="border-border/80 bg-surface/90">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+            <div className="lg:col-span-5 flex flex-col h-full">
+              <Card className="border-border/80 bg-surface/90 h-full flex flex-col">
                 <CardHeader className="py-3 px-4 bg-surface-2/40 border-b border-border/60">
                   <CardTitle as="h3" className="text-sm flex items-center gap-2">
                     <Terminal className="w-4 h-4 text-accent shrink-0" aria-hidden />
@@ -112,7 +112,7 @@ export function Contact() {
                     </span>
                   </CardTitle>
                 </CardHeader>
-                <CardContent className="p-5 flex flex-col gap-6 font-mono text-sm">
+                <CardContent className="p-5 flex flex-col flex-1 gap-6 font-mono text-sm">
                   <p className="text-text/80 text-xs sm:text-sm leading-relaxed">
                     I typically respond within 24 hours. For urgent opportunities, reach out directly via email.
                   </p>
@@ -138,7 +138,7 @@ export function Contact() {
                     </div>
                   </div>
 
-                  <div className="pt-4 border-t border-border/50 flex flex-col gap-3">
+                  <div className="pt-4 border-t border-border/50 flex flex-col gap-3 mt-auto">
                     <p className="text-xs text-text-muted">// social_matrix</p>
                     <div className="flex items-center gap-2.5">
                       {profile?.github_url && (
@@ -191,15 +191,15 @@ export function Contact() {
               </Card>
             </div>
 
-            <div className="lg:col-span-7">
-              <Card className="border-border/80 bg-surface/90">
+            <div className="lg:col-span-7 flex flex-col h-full">
+              <Card className="border-border/80 bg-surface/90 h-full flex flex-col">
                 <CardHeader className="py-3 px-4 bg-surface-2/40 border-b border-border/60">
                   <CardTitle as="h3" className="text-sm text-accent flex items-center gap-2">
                     <Send className="w-4 h-4" />
                     <span>// transmission_buffer</span>
                   </CardTitle>
                 </CardHeader>
-                <CardContent className="p-6">
+                <CardContent className="p-6 flex flex-col flex-1">
                   {submitted ? (
                     <div className="py-12 flex flex-col items-center justify-center text-center gap-4 font-mono">
                       <div className="w-12 h-12 rounded-full bg-success/15 border border-success/30 flex items-center justify-center text-success">
@@ -223,7 +223,7 @@ export function Contact() {
                       </Button>
                     </div>
                   ) : (
-                    <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4 font-mono">
+                    <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col flex-1 gap-4 font-mono">
                       {serverError && (
                         <div className="p-3 rounded-md bg-danger/10 border border-danger/40 text-danger text-xs flex items-center gap-2">
                           <AlertCircle className="w-4 h-4 shrink-0" />
@@ -260,10 +260,10 @@ export function Contact() {
                       <div className="flex flex-col gap-2">
                         <label className="font-mono text-xs text-text-muted">Message *</label>
                         <textarea
-                          rows={7}
+                          rows={4}
                           disabled={isSubmitting}
                           {...register('message')}
-                          className="w-full rounded-md border border-border/80 bg-surface-2/60 px-3 py-2 font-sans text-sm text-text placeholder:text-text-muted/60 focus:outline-none focus:ring-2 focus:ring-accent/30"
+                          className="w-full min-h-[6.5rem] max-h-32 resize-y rounded-md border border-border/80 bg-surface-2/60 px-3 py-2 font-sans text-sm text-text placeholder:text-text-muted/60 focus:outline-none focus:ring-2 focus:ring-accent/30"
                           placeholder="Tell me about your project or idea..."
                         />
                         {errors.message && (
@@ -271,7 +271,7 @@ export function Contact() {
                         )}
                       </div>
 
-                      <div className="flex flex-wrap justify-end">
+                      <div className="flex flex-wrap justify-end mt-auto pt-1">
                         <Button
                           type="submit"
                           variant="primary"

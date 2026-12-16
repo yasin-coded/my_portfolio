@@ -11,14 +11,18 @@ import {
   User,
   LogOut,
   Home,
+  Sun,
+  Moon,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { useTheme } from '../../context/ThemeContext';
 import { useDashboardStats } from '../../hooks/useDashboardData';
 import { cn } from '../../utils/cn';
 import Button from '../ui/Button';
 
 export function DashboardLayout() {
   const { user, logout } = useAuth();
+  const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
   const { data: stats } = useDashboardStats();
 
@@ -66,9 +70,22 @@ export function DashboardLayout() {
             <span className="font-mono text-sm font-bold text-text">root@yasin</span>
           </Link>
           <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              className="p-1.5 rounded hover:bg-surface-2 text-text-muted hover:text-text border border-border/60 transition-colors min-h-[34px] min-w-[34px] flex items-center justify-center"
+              aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+              title={theme === 'dark' ? 'Light mode' : 'Dark mode'}
+            >
+              {theme === 'dark' ? (
+                <Sun className="w-4 h-4 text-warning" />
+              ) : (
+                <Moon className="w-4 h-4 text-accent" />
+              )}
+            </button>
             <NavLink
               to="/"
-              className="p-1.5 rounded hover:bg-surface-2 text-text-muted hover:text-text transition-colors"
+              className="p-1.5 rounded hover:bg-surface-2 text-text-muted hover:text-text transition-colors border border-transparent"
               title="View Live Site"
             >
               <Home className="w-4 h-4" />
