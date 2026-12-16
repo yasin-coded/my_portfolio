@@ -2,7 +2,11 @@ from django.utils import timezone
 from rest_framework import serializers
 
 from portfolio.models import SkillGroup, SkillSection, Skill, Experience, Education, Project
-from core.utils import validate_image_file
+from core.media_lifecycle import (
+    capture_old_file_names,
+    purge_replaced_files,
+)
+from core.utils import absolute_media_url, validate_image_file
 
 
 class SkillSerializer(serializers.ModelSerializer):
@@ -222,13 +226,17 @@ class ProjectSerializer(serializers.ModelSerializer):
 
         return attrs
 
+    def update(self, instance, validated_data):
+        old_names = capture_old_file_names(instance, ('cover_image',))
+        instance = super().update(instance, validated_data)
+        purge_replaced_files(instance, ('cover_image',), old_names)
+        return instance
+
     def to_representation(self, instance):
         data = super().to_representation(instance)
         request = self.context.get('request')
 
-        if data.get('cover_image') and request:
-            data['cover_image'] = request.build_absolute_uri(instance.cover_image.url)
-        elif data.get('cover_image') and not data['cover_image'].startswith('http'):
-            data['cover_image'] = f"http://127.0.0.1:8000{instance.cover_image.url}"
+        if data.get('cover_image'):
+            data['cover_image'] = absolute_media_url(request, instance.cover_image)
 
         return data

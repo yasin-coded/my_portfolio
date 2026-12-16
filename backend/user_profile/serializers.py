@@ -3,7 +3,13 @@ import json
 from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import serializers
 from user_profile.models import Profile
-from core.utils import validate_image_file, validate_pdf_file
+from core.media_lifecycle import (
+    capture_old_file_names,
+    clear_model_file_field,
+    parse_clear_flag,
+    purge_replaced_files,
+)
+from core.utils import absolute_media_url, validate_image_file, validate_pdf_file
 
 
 class ProfileSerializer(serializers.ModelSerializer):
@@ -13,6 +19,7 @@ class ProfileSerializer(serializers.ModelSerializer):
     Validates file sizes/formats per SPEC B-21.
     """
     clear_resume = serializers.BooleanField(write_only=True, required=False, default=False)
+    clear_avatar = serializers.BooleanField(write_only=True, required=False, default=False)
 
     class Meta:
         model = Profile
@@ -41,6 +48,7 @@ class ProfileSerializer(serializers.ModelSerializer):
             'created_at',
             'updated_at',
             'clear_resume',
+            'clear_avatar',
         ]
         read_only_fields = ['id', 'created_at', 'updated_at']
 
@@ -52,7 +60,10 @@ class ProfileSerializer(serializers.ModelSerializer):
         return bool(value)
 
     def validate_clear_resume(self, value):
-        return self._coerce_bool(value)
+        return parse_clear_flag(value)
+
+    def validate_clear_avatar(self, value):
+        return parse_clear_flag(value)
 
     def validate_is_available_for_hire(self, value):
         return self._coerce_bool(value)
@@ -69,16 +80,28 @@ class ProfileSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError('Each typed role must be a string.')
         return value
 
+    _FILE_FIELDS = ('avatar', 'resume')
+
     def create(self, validated_data):
         validated_data.pop('clear_resume', None)
+        validated_data.pop('clear_avatar', None)
         return super().create(validated_data)
 
     def update(self, instance, validated_data):
         clear_resume = validated_data.pop('clear_resume', False)
-        if clear_resume and instance.resume:
-            instance.resume.delete(save=False)
-            instance.resume = None
-        return super().update(instance, validated_data)
+        clear_avatar = validated_data.pop('clear_avatar', False)
+        old_names = capture_old_file_names(instance, self._FILE_FIELDS)
+
+        if clear_resume:
+            clear_model_file_field(instance, 'resume')
+            old_names['resume'] = ''
+        if clear_avatar:
+            clear_model_file_field(instance, 'avatar')
+            old_names['avatar'] = ''
+
+        instance = super().update(instance, validated_data)
+        purge_replaced_files(instance, self._FILE_FIELDS, old_names)
+        return instance
 
     def validate_avatar(self, value):
         if not value:
@@ -105,15 +128,9 @@ class ProfileSerializer(serializers.ModelSerializer):
         data = super().to_representation(instance)
         request = self.context.get('request')
 
-        if data.get('avatar') and request:
-            data['avatar'] = request.build_absolute_uri(instance.avatar.url)
-        elif data.get('avatar') and not data['avatar'].startswith('http'):
-            # Fallback if request is not in context
-            data['avatar'] = f"http://127.0.0.1:8000{instance.avatar.url}"
-
-        if data.get('resume') and request:
-            data['resume'] = request.build_absolute_uri(instance.resume.url)
-        elif data.get('resume') and not data['resume'].startswith('http'):
-            data['resume'] = f"http://127.0.0.1:8000{instance.resume.url}"
+        if data.get('avatar'):
+            data['avatar'] = absolute_media_url(request, instance.avatar)
+        if data.get('resume'):
+            data['resume'] = absolute_media_url(request, instance.resume)
 
         return data

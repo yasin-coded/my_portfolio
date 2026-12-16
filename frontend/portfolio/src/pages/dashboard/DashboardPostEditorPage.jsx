@@ -19,6 +19,7 @@ import ImageUploader from '../../components/dashboard/ImageUploader';
 import Skeleton from '../../components/ui/Skeleton';
 import { handleServerFormErrors } from '../../utils/formErrors';
 import { cn } from '../../utils/cn';
+import { appendPostCoverFields } from '../../utils/dashboardMediaFormData';
 
 const postSchema = z
   .object({
@@ -76,6 +77,7 @@ export function DashboardPostEditorPage() {
   const [activeTab, setActiveTab] = useState('write'); // 'write' | 'preview'
   const [coverFile, setCoverFile] = useState(null); // File object or null
   const [initialCoverUrl, setInitialCoverUrl] = useState(null);
+  const [pendingClearCover, setPendingClearCover] = useState(false);
 
   const {
     register,
@@ -114,9 +116,9 @@ export function DashboardPostEditorPage() {
         status: post.status || 'DRAFT',
         is_featured: Boolean(post.is_featured),
       });
-      if (post.cover_image) {
-        setInitialCoverUrl(post.cover_image);
-      }
+      setInitialCoverUrl(post.cover_image || null);
+      setCoverFile(null);
+      setPendingClearCover(false);
     }
   }, [post, isEditing, reset]);
 
@@ -149,10 +151,11 @@ export function DashboardPostEditorPage() {
       });
     }
 
-    // Cover image
-    if (coverFile instanceof File) {
-      formData.append('cover_image', coverFile);
-    }
+    appendPostCoverFields(formData, {
+      coverFile,
+      pendingClearCover,
+      isEditing,
+    });
 
     try {
       if (isEditing) {
@@ -387,11 +390,23 @@ export function DashboardPostEditorPage() {
                     label="Cover Image"
                     value={coverFile || initialCoverUrl}
                     onChange={(file) => {
-                      setCoverFile(file);
-                      if (!file) setInitialCoverUrl(null);
+                      if (file instanceof File) {
+                        setCoverFile(file);
+                        setPendingClearCover(false);
+                        return;
+                      }
+                      if (file === null && initialCoverUrl) {
+                        setCoverFile(null);
+                        setPendingClearCover(true);
+                      }
                     }}
                     helperText="JPG, PNG or WebP under 2 MB"
                   />
+                  {pendingClearCover && initialCoverUrl ? (
+                    <p className="font-mono text-xs text-warning mt-2">
+                      Cover will be removed when you save this post.
+                    </p>
+                  ) : null}
                 </div>
 
                 {/* Tags Multi-select */}

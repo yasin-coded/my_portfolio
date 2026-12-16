@@ -14,6 +14,13 @@ SECRET_KEY = config('SECRET_KEY', default='django-insecure-devfolio-local-dev-se
 DEBUG = config('DEBUG', default=True, cast=bool)
 ALLOWED_HOSTS = config('ALLOWED_HOSTS', default='127.0.0.1,localhost', cast=Csv())
 
+_CLOUDINARY_CLOUD_NAME = config('CLOUDINARY_CLOUD_NAME', default='')
+_CLOUDINARY_API_KEY = config('CLOUDINARY_API_KEY', default='')
+_CLOUDINARY_API_SECRET = config('CLOUDINARY_API_SECRET', default='')
+_CLOUDINARY_CONFIGURED = bool(
+    _CLOUDINARY_CLOUD_NAME and _CLOUDINARY_API_KEY and _CLOUDINARY_API_SECRET
+)
+
 # Application definition
 INSTALLED_APPS = [
     'django.contrib.admin',
@@ -21,6 +28,9 @@ INSTALLED_APPS = [
     'django.contrib.contenttypes',
     'django.contrib.sessions',
     'django.contrib.messages',
+] + (
+    ['cloudinary_storage', 'cloudinary'] if _CLOUDINARY_CONFIGURED else []
+) + [
     'django.contrib.staticfiles',
 
     # Third-party apps
@@ -127,14 +137,25 @@ STATIC_URL = '/static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 STORAGES = {
     'default': {
-        'BACKEND': 'django.core.files.storage.FileSystemStorage',
+        'BACKEND': (
+            'core.storage.ExtensionAwareMediaCloudinaryStorage'
+            if _CLOUDINARY_CONFIGURED
+            else 'django.core.files.storage.FileSystemStorage'
+        ),
     },
     'staticfiles': {
         'BACKEND': 'whitenoise.storage.CompressedStaticFilesStorage',
     },
 }
 
-# Media files (B-23)
+if _CLOUDINARY_CONFIGURED:
+    CLOUDINARY_STORAGE = {
+        'CLOUD_NAME': _CLOUDINARY_CLOUD_NAME,
+        'API_KEY': _CLOUDINARY_API_KEY,
+        'API_SECRET': _CLOUDINARY_API_SECRET,
+    }
+
+# Media files (B-23) — local path when FileSystemStorage; Cloudinary serves from CDN URLs
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 

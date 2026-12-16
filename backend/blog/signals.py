@@ -1,10 +1,10 @@
-import os
 from django.db.models.signals import post_save, post_delete
 from django.dispatch import receiver
 from django.core.mail import send_mail
 from django.conf import settings
 
 from blog.models import Comment, Post
+from core.media_lifecycle import log_media_storage_cleanup_failure
 
 
 @receiver(post_save, sender=Comment)
@@ -36,11 +36,17 @@ def comment_awaiting_approval_notification(sender, instance, created, **kwargs):
 @receiver(post_delete, sender=Post)
 def cleanup_post_cover_image(sender, instance, **kwargs):
     """
-    SPEC B-20: Clean up cover image file on disk when a Post is deleted.
+    SPEC B-20: Remove cover image from default storage when a Post is deleted.
     """
     if instance.cover_image:
+        cover_name = instance.cover_image.name
         try:
-            if os.path.isfile(instance.cover_image.path):
-                os.remove(instance.cover_image.path)
-        except Exception:
-            pass
+            instance.cover_image.delete(save=False)
+        except Exception as exc:
+            log_media_storage_cleanup_failure(
+                operation='post_delete_signal',
+                model_label=instance._meta.label,
+                field_name='cover_image',
+                storage_name=cover_name,
+                exc=exc,
+            )

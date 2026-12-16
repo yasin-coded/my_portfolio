@@ -2,6 +2,20 @@ import os
 from django.core.exceptions import ValidationError
 
 
+def absolute_media_url(request, file_field):
+    """
+    SPEC B-23: API media fields as absolute URLs (local /media/ or Cloudinary https).
+    """
+    if not file_field:
+        return None
+    url = file_field.url
+    if url.startswith(('http://', 'https://')):
+        return url
+    if request is not None:
+        return request.build_absolute_uri(url)
+    return f'http://127.0.0.1:8000{url}'
+
+
 def validate_image_file(file_obj):
     """
     SPEC B-21: Images max 2 MB (.jpg/.jpeg/.png/.webp).

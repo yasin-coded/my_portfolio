@@ -2,7 +2,13 @@ from rest_framework import serializers
 from django.utils import timezone
 
 from blog.models import Category, Tag, Post, PostLike, Comment
-from core.utils import validate_image_file
+from core.media_lifecycle import (
+    capture_old_file_names,
+    clear_model_file_field,
+    parse_clear_flag,
+    purge_replaced_files,
+)
+from core.utils import absolute_media_url, validate_image_file
 
 
 class CategorySerializer(serializers.ModelSerializer):
@@ -38,10 +44,8 @@ class PostSimpleSerializer(serializers.ModelSerializer):
     def to_representation(self, instance):
         data = super().to_representation(instance)
         request = self.context.get('request')
-        if data.get('cover_image') and request:
-            data['cover_image'] = request.build_absolute_uri(instance.cover_image.url)
-        elif data.get('cover_image') and not data['cover_image'].startswith('http'):
-            data['cover_image'] = f"http://127.0.0.1:8000{instance.cover_image.url}"
+        if data.get('cover_image'):
+            data['cover_image'] = absolute_media_url(request, instance.cover_image)
         return data
 
 
@@ -98,10 +102,8 @@ class PostListSerializer(serializers.ModelSerializer):
     def to_representation(self, instance):
         data = super().to_representation(instance)
         request = self.context.get('request')
-        if data.get('cover_image') and request:
-            data['cover_image'] = request.build_absolute_uri(instance.cover_image.url)
-        elif data.get('cover_image') and not data['cover_image'].startswith('http'):
-            data['cover_image'] = f"http://127.0.0.1:8000{instance.cover_image.url}"
+        if data.get('cover_image'):
+            data['cover_image'] = absolute_media_url(request, instance.cover_image)
         return data
 
 
@@ -110,6 +112,7 @@ class PostDetailSerializer(serializers.ModelSerializer):
     SPEC B-9, B-16, B-21, B-23:
     Full post detail with markdown content, is_liked (via X-Visitor-Id), and related posts.
     """
+    clear_cover = serializers.BooleanField(write_only=True, required=False, default=False)
     category_name = serializers.CharField(source='category.name', read_only=True)
     category_slug = serializers.CharField(source='category.slug', read_only=True)
     author_name = serializers.CharField(source='author.username', read_only=True)
@@ -146,6 +149,7 @@ class PostDetailSerializer(serializers.ModelSerializer):
             'related_posts',
             'created_at',
             'updated_at',
+            'clear_cover',
         ]
         read_only_fields = [
             'id',
@@ -161,6 +165,23 @@ class PostDetailSerializer(serializers.ModelSerializer):
             'created_at',
             'updated_at',
         ]
+
+    def validate_clear_cover(self, value):
+        return parse_clear_flag(value)
+
+    def create(self, validated_data):
+        validated_data.pop('clear_cover', None)
+        return super().create(validated_data)
+
+    def update(self, instance, validated_data):
+        clear_cover = validated_data.pop('clear_cover', False)
+        old_names = capture_old_file_names(instance, ('cover_image',))
+        if clear_cover:
+            clear_model_file_field(instance, 'cover_image')
+            old_names['cover_image'] = ''
+        instance = super().update(instance, validated_data)
+        purge_replaced_files(instance, ('cover_image',), old_names)
+        return instance
 
     def get_likes_count(self, obj):
         return obj.likes.count()
@@ -212,10 +233,8 @@ class PostDetailSerializer(serializers.ModelSerializer):
     def to_representation(self, instance):
         data = super().to_representation(instance)
         request = self.context.get('request')
-        if data.get('cover_image') and request:
-            data['cover_image'] = request.build_absolute_uri(instance.cover_image.url)
-        elif data.get('cover_image') and not data['cover_image'].startswith('http'):
-            data['cover_image'] = f"http://127.0.0.1:8000{instance.cover_image.url}"
+        if data.get('cover_image'):
+            data['cover_image'] = absolute_media_url(request, instance.cover_image)
         return data
 
 

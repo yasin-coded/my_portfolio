@@ -25,6 +25,7 @@ import Skeleton from '../../components/ui/Skeleton';
 import { handleServerFormErrors } from '../../utils/formErrors';
 import { toast } from 'sonner';
 import { cn } from '../../utils/cn';
+import { appendProfileAvatarFields } from '../../utils/dashboardMediaFormData';
 
 function resumeFileNameFromUrl(url) {
   if (!url) return 'resume.pdf';
@@ -76,6 +77,7 @@ export function DashboardProfilePage() {
   // Avatar and resume files
   const [avatarFile, setAvatarFile] = useState(null);
   const [initialAvatarUrl, setInitialAvatarUrl] = useState(null);
+  const [pendingClearAvatar, setPendingClearAvatar] = useState(false);
 
   const [initialResumeUrl, setInitialResumeUrl] = useState(null);
   const [resumeError, setResumeError] = useState(null);
@@ -153,8 +155,9 @@ export function DashboardProfilePage() {
         codechef_url: profile.codechef_url || '',
       });
 
-      if (profile.avatar) setInitialAvatarUrl(profile.avatar);
-      else setInitialAvatarUrl(null);
+      setInitialAvatarUrl(profile.avatar || null);
+      setAvatarFile(null);
+      setPendingClearAvatar(false);
 
       if (profile.resume) setInitialResumeUrl(profile.resume);
       else setInitialResumeUrl(null);
@@ -295,17 +298,14 @@ export function DashboardProfilePage() {
     // Append JSON list of typed roles
     formData.append('typed_roles', JSON.stringify(typedRoles));
 
-    if (avatarFile instanceof File) {
-      formData.append('avatar', avatarFile);
-    }
+    appendProfileAvatarFields(formData, { avatarFile, pendingClearAvatar });
 
     try {
       const updated = await updateProfileMutation.mutateAsync(formData);
       syncResumeFromProfile(updated);
-      if (avatarFile instanceof File && updated?.avatar) {
-        setInitialAvatarUrl(updated.avatar);
-        setAvatarFile(null);
-      }
+      setInitialAvatarUrl(updated?.avatar || null);
+      setAvatarFile(null);
+      setPendingClearAvatar(false);
       toast.success('Profile details updated successfully.');
     } catch (err) {
       handleServerFormErrors(err, setProfileError, 'Failed to update profile.');
@@ -590,10 +590,22 @@ export function DashboardProfilePage() {
                 previewClassName="aspect-square max-w-[220px] mx-auto rounded-full overflow-hidden"
                 helperText="JPG, PNG or WebP under 2 MB"
                 onChange={(file) => {
-                  setAvatarFile(file);
-                  if (!file) setInitialAvatarUrl(null);
+                  if (file instanceof File) {
+                    setAvatarFile(file);
+                    setPendingClearAvatar(false);
+                    return;
+                  }
+                  if (file === null && initialAvatarUrl) {
+                    setAvatarFile(null);
+                    setPendingClearAvatar(true);
+                  }
                 }}
               />
+              {pendingClearAvatar && initialAvatarUrl ? (
+                <p className="font-mono text-xs text-warning">
+                  Avatar will be removed when you save profile details.
+                </p>
+              ) : null}
             </CardContent>
           </Card>
 
