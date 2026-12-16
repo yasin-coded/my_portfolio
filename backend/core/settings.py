@@ -83,6 +83,8 @@ if DB_ENGINE == 'django.db.backends.sqlite3':
         }
     }
 else:
+    # Neon and other hosted PostgreSQL require TLS; local DEBUG=True defaults to prefer.
+    _pg_sslmode = config('DB_SSLMODE', default='require' if not DEBUG else 'prefer')
     DATABASES = {
         'default': {
             'ENGINE': DB_ENGINE,
@@ -91,6 +93,9 @@ else:
             'PASSWORD': config('DB_PASSWORD', default='postgres'),
             'HOST': config('DB_HOST', default='localhost'),
             'PORT': config('DB_PORT', default='5432'),
+            'OPTIONS': {
+                'sslmode': _pg_sslmode,
+            },
         }
     }
 
