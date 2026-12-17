@@ -169,12 +169,45 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 from corsheaders.defaults import default_headers
 
-# CORS configuration (B-22: CORS_ALLOW_ALL_ORIGINS = True is forbidden)
-CORS_ALLOWED_ORIGINS = config(
-    'CORS_ALLOWED_ORIGINS',
-    default='http://localhost:5173,http://127.0.0.1:5173,http://localhost:5174,http://127.0.0.1:5174,http://localhost:3000,http://127.0.0.1:3000',
-    cast=Csv()
+# CORS / CSRF origins (B-22: CORS_ALLOW_ALL_ORIGINS = True is forbidden)
+_DEV_FRONTEND_ORIGINS = (
+    'http://localhost:5173',
+    'http://127.0.0.1:5173',
+    'http://localhost:5174',
+    'http://127.0.0.1:5174',
+    'http://localhost:3000',
+    'http://127.0.0.1:3000',
 )
+_PRODUCTION_FRONTEND_ORIGIN = 'https://yasinnn.vercel.app'
+
+
+def _unique_origins(*origin_groups):
+    seen = []
+    for group in origin_groups:
+        for origin in group:
+            if origin and origin not in seen:
+                seen.append(origin)
+    return seen
+
+
+_cors_from_env = config(
+    'CORS_ALLOWED_ORIGINS',
+    default=','.join(_DEV_FRONTEND_ORIGINS),
+    cast=Csv(),
+)
+CORS_ALLOWED_ORIGINS = _unique_origins(_cors_from_env, (_PRODUCTION_FRONTEND_ORIGIN,))
+
+_csrf_from_env = config(
+    'CSRF_TRUSTED_ORIGINS',
+    default=','.join(_DEV_FRONTEND_ORIGINS),
+    cast=Csv(),
+)
+CSRF_TRUSTED_ORIGINS = _unique_origins(
+    _csrf_from_env,
+    CORS_ALLOWED_ORIGINS,
+    (_PRODUCTION_FRONTEND_ORIGIN,),
+)
+
 CORS_ALLOW_ALL_ORIGINS = False
 
 # Allow custom client headers including X-Visitor-Id (SPEC B-10, F-5)
