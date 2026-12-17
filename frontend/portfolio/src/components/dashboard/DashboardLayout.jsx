@@ -21,6 +21,7 @@ import { useTheme } from '../../context/ThemeContext';
 import { useDashboardStats } from '../../hooks/useDashboardData';
 import { cn } from '../../utils/cn';
 import Button from '../ui/Button';
+import { OWNER_LOGIN_PATH } from '../../routes/routePaths';
 
 export function DashboardLayout() {
   const { user, logout } = useAuth();
@@ -37,7 +38,7 @@ export function DashboardLayout() {
 
   const handleLogout = async () => {
     await logout();
-    navigate('/login');
+    navigate(OWNER_LOGIN_PATH);
   };
 
   const menuItems = [

@@ -1,6 +1,7 @@
 import { Routes, Route } from "react-router-dom";
 import PublicLayout from "../components/layout/PublicLayout";
 import ProtectedRoute from "./ProtectedRoute";
+import { OWNER_LOGIN_PATH } from "./routePaths";
 import DashboardLayout from "../components/dashboard/DashboardLayout";
 
 // Public
@@ -34,8 +35,8 @@ export function AppRoutes() {
         <Route path="/blog/:slug" element={<BlogDetailPage />} />
         <Route path="/projects/:slug" element={<ProjectDetailPage />} />
 
-        {/* Hidden login (never linked in the public UI – SPEC §0) */}
-        <Route path="/login" element={<LoginPage />} />
+        {/* Hidden owner login (never linked in the public UI – SPEC §0) */}
+        <Route path={OWNER_LOGIN_PATH} element={<LoginPage />} />
 
         {/* 404 */}
         <Route path="*" element={<NotFoundPage />} />

@@ -154,7 +154,7 @@ The public site is a single-page application. All sections live on the home page
 - Throttled at 3 submissions/hour per IP to prevent spam
 
 #### Authentication
-- Owner login at /login (hidden from public navigation)
+- Owner login at /admin-logs (hidden from public navigation)
 - JWT-based: access token (60 min lifetime), rotating refresh token (7-day lifetime)
 - Automatic silent token refresh on 401 responses with in-flight request queue
 
@@ -362,7 +362,7 @@ python manage.py runserver
 ```
 
 - API Base: `http://127.0.0.1:8000/api/`
-- Django Admin: `http://127.0.0.1:8000/admin/`
+- Django Admin: `http://127.0.0.1:8000/django-controls/`
 
 ---
 

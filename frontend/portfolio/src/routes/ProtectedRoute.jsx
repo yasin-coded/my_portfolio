@@ -1,5 +1,6 @@
 import { Navigate, useLocation, Outlet } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { OWNER_LOGIN_PATH } from './routePaths';
 import { Loader2 } from 'lucide-react';
 
 export function ProtectedRoute({ children }) {
@@ -20,9 +21,9 @@ export function ProtectedRoute({ children }) {
     );
   }
 
-  // Not logged in or not superuser -> redirect to /login and remember target (SPEC F-3)
+  // Not logged in or not superuser -> redirect to owner login and remember target (SPEC F-3)
   if (!isOwner) {
-    return <Navigate to="/login" state={{ from: location }} replace />;
+    return <Navigate to={OWNER_LOGIN_PATH} state={{ from: location }} replace />;
   }
 
   return children ? children : <Outlet />;
