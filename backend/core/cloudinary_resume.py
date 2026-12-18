@@ -51,12 +51,20 @@ def public_resume_url(request, file_field):
 
 def update_resume_cloudinary_access(public_id):
     """
-    Try to clear token-style access_control on an existing raw resume (no re-upload).
+    Set anonymous access_control on an existing raw resume (Admin API; no re-upload).
     Account-level Delivery ACL may still require Console changes.
     """
-    import cloudinary.uploader
+    if not public_id:
+        raise ValueError('resume public_id is required.')
+    if not is_resume_cloudinary_name(public_id):
+        raise ValueError(
+            f'refusing Cloudinary repair for non-resume public_id={public_id!r}; '
+            'expected path segment /resumes/.',
+        )
 
-    return cloudinary.uploader.update(
+    import cloudinary.api
+
+    return cloudinary.api.update(
         public_id,
         resource_type='raw',
         type='upload',

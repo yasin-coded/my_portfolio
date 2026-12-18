@@ -7,10 +7,12 @@ Upload/replace still recommended after storage upload options are deployed.
   python manage.py fix_resume_cloudinary_access
 """
 
+from cloudinary.exceptions import Error as CloudinaryError
+from cloudinary.exceptions import NotFound as CloudinaryNotFound
 from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 
-from core.cloudinary_resume import update_resume_cloudinary_access
+from core.cloudinary_resume import is_resume_cloudinary_name, update_resume_cloudinary_access
 from user_profile.models import Profile
 
 
@@ -26,7 +28,22 @@ class Command(BaseCommand):
             raise CommandError('No profile resume to update.')
 
         public_id = profile.resume.name
-        result = update_resume_cloudinary_access(public_id)
+        if not is_resume_cloudinary_name(public_id):
+            raise CommandError(
+                f'Profile resume public_id={public_id!r} is not under profiles/resumes/; aborting.',
+            )
+
+        try:
+            result = update_resume_cloudinary_access(public_id)
+        except ValueError as exc:
+            raise CommandError(str(exc)) from exc
+        except CloudinaryNotFound as exc:
+            raise CommandError(
+                f'Cloudinary asset not found for public_id={public_id!r}.',
+            ) from exc
+        except CloudinaryError as exc:
+            raise CommandError(f'Cloudinary API error: {exc}') from exc
+
         self.stdout.write(
             self.style.SUCCESS(
                 f'Updated access_control for raw resume public_id={public_id!r}: {result}'

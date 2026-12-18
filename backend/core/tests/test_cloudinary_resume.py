@@ -2,7 +2,13 @@ from unittest.mock import MagicMock, patch
 
 from django.test import SimpleTestCase, override_settings
 
-from core.cloudinary_resume import public_resume_url, resume_upload_options
+from cloudinary.exceptions import NotFound as CloudinaryNotFound
+
+from core.cloudinary_resume import (
+    public_resume_url,
+    resume_upload_options,
+    update_resume_cloudinary_access,
+)
 
 
 class ResumeUploadOptionsTests(SimpleTestCase):
@@ -48,3 +54,25 @@ class PublicResumeUrlCloudinaryTests(SimpleTestCase):
             sign_url=True,
             secure=True,
         )
+
+
+class UpdateResumeCloudinaryAccessTests(SimpleTestCase):
+    @patch('cloudinary.api.update', return_value={'public_id': 'media/profiles/resumes/cv'})
+    def test_uses_admin_api_update_for_resume_raw_asset(self, mock_update):
+        result = update_resume_cloudinary_access('media/profiles/resumes/cv')
+        mock_update.assert_called_once_with(
+            'media/profiles/resumes/cv',
+            resource_type='raw',
+            type='upload',
+            access_control=[{'access_type': 'anonymous'}],
+        )
+        self.assertEqual(result['public_id'], 'media/profiles/resumes/cv')
+
+    def test_rejects_public_id_outside_resumes_path(self):
+        with self.assertRaises(ValueError):
+            update_resume_cloudinary_access('media/profiles/avatars/photo')
+
+    @patch('cloudinary.api.update', side_effect=CloudinaryNotFound('Resource not found'))
+    def test_cloudinary_not_found_propagates(self, mock_update):
+        with self.assertRaises(CloudinaryNotFound):
+            update_resume_cloudinary_access('media/profiles/resumes/missing')
