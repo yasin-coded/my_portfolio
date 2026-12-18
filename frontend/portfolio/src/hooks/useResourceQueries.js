@@ -7,6 +7,8 @@ const arrayFromResponse = (response) => {
   return Array.isArray(payload?.results) ? payload.results : [];
 };
 
+const PUBLIC_STALE_MS = 1000 * 60 * 5;
+
 const paginatedResponse = async (url) => {
   const response = await api.get(url);
   return response.data && Array.isArray(response.data.results)
@@ -21,6 +23,7 @@ export function useProfile() {
       const response = await api.get('/profile/');
       return response.data;
     },
+    staleTime: PUBLIC_STALE_MS,
   });
 }
 
@@ -31,6 +34,7 @@ export function useSkillGroups() {
       const response = await api.get('/skill-groups/');
       return arrayFromResponse(response);
     },
+    staleTime: PUBLIC_STALE_MS,
   });
 }
 
@@ -41,6 +45,7 @@ export function useExperiences() {
       const response = await api.get('/experiences/');
       return arrayFromResponse(response);
     },
+    staleTime: PUBLIC_STALE_MS,
   });
 }
 
@@ -51,6 +56,7 @@ export function useEducation() {
       const response = await api.get('/education/');
       return arrayFromResponse(response);
     },
+    staleTime: PUBLIC_STALE_MS,
   });
 }
 
@@ -63,6 +69,7 @@ export function useProjects(params = {}) {
         ? response.data
         : { count: 0, next: null, previous: null, results: [] };
     },
+    staleTime: PUBLIC_STALE_MS,
   });
 }
 
@@ -75,6 +82,7 @@ export function usePosts(params = {}) {
         ? response.data
         : { count: 0, next: null, previous: null, results: [] };
     },
+    staleTime: PUBLIC_STALE_MS,
   });
 }
 
@@ -85,5 +93,6 @@ export function useCategories() {
       const response = await api.get('/categories/');
       return arrayFromResponse(response);
     },
+    staleTime: PUBLIC_STALE_MS,
   });
 }

@@ -7,6 +7,7 @@ import Button from '../ui/Button';
 import Skeleton from '../ui/Skeleton';
 import { heroCtaClass } from '../../styles/heroCta';
 import { parseIsAvailableForHire } from '../../utils/profileAvailability';
+import { optimizeCloudinaryUrl } from '../../utils/cloudinaryImage';
 
 /* ── Typing effect hook ──────────────────────────────────────────────── */
 function useTypingEffect(lines, speed = 38) {
@@ -68,7 +69,7 @@ function CodeWindow({ name, role, focus }) {
       </div>
 
       {/* Code body — ghost layer matches final line layout (no extra padding below) */}
-      <div className="vk-profile-code p-5 font-mono text-[13px] sm:text-sm text-text leading-[1.45]">
+      <div className="vk-profile-code p-4 sm:p-5 font-mono text-xs sm:text-sm text-text leading-[1.45] overflow-x-auto max-w-full">
         <div className="relative">
           <div className="invisible select-none pointer-events-none" aria-hidden="true">
             <SyntaxHighlight text={fullText} />
@@ -164,15 +165,20 @@ function useProfileLocalTime(timeZone = PROFILE_TIME_ZONE) {
 function ProfilePortrait({ src, name, location, openToWork }) {
   const { line1: locationLine1, line2: locationLine2 } = formatLocationTwoLines(location);
   const localTime = useProfileLocalTime();
+  const portraitSrc = src ? optimizeCloudinaryUrl(src, { width: 640 }) : null;
 
   return (
-    <div className="w-full max-w-[19rem] sm:max-w-[21rem] lg:max-w-[23rem] flex flex-col items-center shrink-0">
+    <div className="w-full max-w-[min(100%,19rem)] sm:max-w-[min(100%,21rem)] lg:max-w-[23rem] flex flex-col items-center shrink-0 min-w-0">
       <h2 className="sr-only">{name}</h2>
       <div className="vk-hero-portrait-glow relative z-20 w-full aspect-square rounded-full">
-        {src ? (
+        {portraitSrc ? (
           <img
-            src={src}
+            src={portraitSrc}
             alt={`${name} profile photo`}
+            width={460}
+            height={460}
+            decoding="async"
+            fetchPriority="high"
             className="w-full h-full rounded-full object-cover ring-2 ring-accent/90 ring-offset-2 ring-offset-bg"
           />
         ) : (
@@ -197,7 +203,7 @@ function ProfilePortrait({ src, name, location, openToWork }) {
       </div>
 
       <div
-        className="vk-hero-info-card vk-glass-panel vk-light-panel mt-6 sm:mt-7 w-[calc(100%+2.5rem)] sm:w-[calc(100%+3.5rem)] max-w-[min(100vw-2rem,28rem)] sm:max-w-[30rem] rounded-2xl border border-accent/35 px-5 py-4 sm:px-6 sm:py-4 ring-1 ring-accent/40 flex items-center justify-between gap-4 text-left"
+        className="vk-hero-info-card vk-glass-panel vk-light-panel mt-6 sm:mt-7 w-full max-w-full rounded-2xl border border-accent/35 px-5 py-4 sm:px-6 sm:py-4 ring-1 ring-accent/40 flex items-center justify-between gap-4 text-left"
       >
         <div className="flex min-w-0 flex-1 items-center gap-2.5 pr-2">
           <MapPin
@@ -264,10 +270,10 @@ export function Hero() {
       id="home"
       className="scroll-mt-20 min-h-[calc(100vh-4rem)] flex items-center py-20 lg:py-24"
     >
-      <div className="w-full grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+      <div className="w-full grid lg:grid-cols-2 gap-12 lg:gap-16 items-center min-w-0">
 
         {/* ── Left column ── */}
-        <div className="flex flex-col gap-8 order-2 lg:order-1">
+        <div className="flex flex-col gap-8 order-2 lg:order-1 min-w-0">
           {profileLoading ? (
             <Skeleton className="h-52 w-full rounded-lg" />
           ) : (

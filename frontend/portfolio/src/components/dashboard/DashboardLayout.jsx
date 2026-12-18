@@ -10,6 +10,7 @@ import {
   Mail,
   User,
   UserCog,
+  Briefcase,
   LogOut,
   Home,
   Sun,
@@ -64,11 +65,12 @@ export function DashboardLayout() {
       badgeColor: 'bg-accent text-on-accent',
     },
     { to: '/dashboard/profile', label: 'Profile', icon: User },
+    { to: '/dashboard/availability', label: 'Availability', icon: Briefcase },
     { to: '/dashboard/account', label: 'Account Settings', icon: UserCog },
   ];
 
   return (
-    <div className="min-h-screen bg-bg text-text flex flex-col md:flex-row transition-colors duration-200">
+    <div className="min-h-screen bg-bg text-text flex flex-col md:flex-row transition-colors duration-200 min-w-0">
       {/* Sidebar Navigation */}
       <aside className="w-full md:w-64 bg-surface border-r border-border flex flex-col shrink-0">
         {/* Sidebar Header */}
@@ -122,7 +124,7 @@ export function DashboardLayout() {
         </div>
 
         {/* Nav Items */}
-        <nav className="flex-1 p-3 flex md:flex-col gap-1 overflow-x-auto md:overflow-y-auto">
+        <nav className="flex-1 p-3 grid grid-cols-2 sm:grid-cols-3 md:flex md:flex-col gap-1 md:overflow-y-auto min-w-0">
           {menuItems.map((item) => {
             const Icon = item.icon;
             return (
@@ -132,7 +134,7 @@ export function DashboardLayout() {
                 end={item.end}
                 className={({ isActive }) =>
                   cn(
-                    'flex items-center justify-between px-3 py-2 rounded-md font-mono text-xs transition-colors whitespace-nowrap min-h-[38px] gap-2',
+                    'flex items-center justify-between px-3 py-2 rounded-md font-mono text-xs transition-colors min-h-[38px] gap-2 min-w-0',
                     isActive
                       ? 'bg-accent text-on-accent font-semibold'
                       : 'text-text-muted hover:bg-surface-2 hover:text-text'

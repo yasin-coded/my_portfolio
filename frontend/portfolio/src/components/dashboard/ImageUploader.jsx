@@ -12,6 +12,9 @@ export function ImageUploader({
   acceptedExtensions = ['.jpg', '.jpeg', '.png', '.webp'],
   className = '',
   previewClassName = 'aspect-video',
+  onRequestDelete = null,
+  deleteLabel = 'Remove image',
+  disabled = false,
 }) {
   const [previewUrl, setPreviewUrl] = useState(null);
   const [localError, setLocalError] = useState(null);
@@ -69,8 +72,13 @@ export function ImageUploader({
 
   const handleRemove = (e) => {
     e.stopPropagation();
+    if (disabled) return;
     if (fileInputRef.current) fileInputRef.current.value = '';
     setLocalError(null);
+    if (onRequestDelete) {
+      onRequestDelete();
+      return;
+    }
     onChange?.(null);
   };
 
@@ -115,8 +123,10 @@ export function ImageUploader({
             <button
               type="button"
               onClick={handleRemove}
-              className="p-1.5 rounded-md bg-danger/10 border border-danger/30 text-danger hover:bg-danger/20 transition-colors"
-              title="Remove image"
+              disabled={disabled}
+              className="p-1.5 rounded-md bg-danger/10 border border-danger/30 text-danger hover:bg-danger/20 transition-colors disabled:opacity-50"
+              title={deleteLabel}
+              aria-label={deleteLabel}
             >
               <Trash2 className="w-4 h-4" />
             </button>

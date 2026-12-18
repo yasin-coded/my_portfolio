@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { useForm, Controller } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 import * as z from 'zod';
 import {
   User,
@@ -23,7 +23,10 @@ import Skeleton from '../../components/ui/Skeleton';
 import { handleServerFormErrors } from '../../utils/formErrors';
 import { toast } from 'sonner';
 import { cn } from '../../utils/cn';
-import { appendProfileAvatarFields } from '../../utils/dashboardMediaFormData';
+import {
+  appendClearAvatarField,
+  appendProfileAvatarFields,
+} from '../../utils/dashboardMediaFormData';
 
 function resumeFileNameFromUrl(url) {
   if (!url) return 'resume.pdf';
@@ -47,7 +50,6 @@ const profileSchema = z.object({
   logo_text: z.string().max(50),
   hero_pitch: z.string().max(255).optional(),
   years_of_experience: z.coerce.number().min(0).default(0),
-  is_available_for_hire: z.boolean().default(true),
   github_url: z.string().url('Must be a valid URL').or(z.literal('')).optional(),
   linkedin_url: z.string().url('Must be a valid URL').or(z.literal('')).optional(),
   x_url: z.string().url('Must be a valid URL').or(z.literal('')).optional(),
@@ -63,7 +65,7 @@ export function DashboardProfilePage() {
   // Avatar and resume files
   const [avatarFile, setAvatarFile] = useState(null);
   const [initialAvatarUrl, setInitialAvatarUrl] = useState(null);
-  const [pendingClearAvatar, setPendingClearAvatar] = useState(false);
+  const [avatarDeleting, setAvatarDeleting] = useState(false);
 
   const [initialResumeUrl, setInitialResumeUrl] = useState(null);
   const [resumeError, setResumeError] = useState(null);
@@ -81,7 +83,6 @@ export function DashboardProfilePage() {
     handleSubmit: handleSubmitProfile,
     reset: resetProfile,
     setError: setProfileError,
-    control: profileControl,
     formState: { errors: profileErrors },
   } = useForm({
     defaultValues: {
@@ -94,7 +95,6 @@ export function DashboardProfilePage() {
       logo_text: '',
       hero_pitch: '',
       years_of_experience: 0,
-      is_available_for_hire: true,
       github_url: '',
       linkedin_url: '',
       x_url: '',
@@ -117,7 +117,6 @@ export function DashboardProfilePage() {
         logo_text: profile.logo_text || '',
         hero_pitch: profile.hero_pitch || '',
         years_of_experience: profile.years_of_experience ?? 0,
-        is_available_for_hire: Boolean(profile.is_available_for_hire),
         github_url: profile.github_url || '',
         linkedin_url: profile.linkedin_url || '',
         x_url: profile.x_url || '',
@@ -128,7 +127,6 @@ export function DashboardProfilePage() {
 
       setInitialAvatarUrl(profile.avatar || null);
       setAvatarFile(null);
-      setPendingClearAvatar(false);
 
       if (profile.resume) setInitialResumeUrl(profile.resume);
       else setInitialResumeUrl(null);
@@ -213,6 +211,34 @@ export function DashboardProfilePage() {
 
   const resumeBusy = resumeUploading || resumeDeleting;
 
+  const handleDeleteAvatar = async () => {
+    if (avatarFile && !initialAvatarUrl) {
+      setAvatarFile(null);
+      return;
+    }
+    if (!initialAvatarUrl) return;
+
+    const confirmed = window.confirm('Remove profile avatar?');
+    if (!confirmed) return;
+
+    const previousUrl = initialAvatarUrl;
+    setAvatarFile(null);
+    setInitialAvatarUrl(null);
+    setAvatarDeleting(true);
+    try {
+      const formData = new FormData();
+      appendClearAvatarField(formData);
+      const updated = await updateProfileMutation.mutateAsync(formData);
+      setInitialAvatarUrl(updated?.avatar || null);
+      toast.success('Avatar removed.');
+    } catch (err) {
+      setInitialAvatarUrl(previousUrl);
+      handleServerFormErrors(err, null, 'Could not remove avatar.');
+    } finally {
+      setAvatarDeleting(false);
+    }
+  };
+
   const handleDeleteResume = async () => {
     if (!initialResumeUrl) return;
     const confirmed = window.confirm('Remove this resume? The download button on the home page will be hidden.');
@@ -259,24 +285,21 @@ export function DashboardProfilePage() {
     const formData = new FormData();
     const saveValues = parsed.data;
     Object.entries(saveValues).forEach(([key, val]) => {
-      if (key === 'is_available_for_hire') return;
       if (val !== undefined && val !== null) {
         formData.append(key, typeof val === 'boolean' ? String(val) : val);
       }
     });
-    formData.append('is_available_for_hire', saveValues.is_available_for_hire ? 'true' : 'false');
 
     // Append JSON list of typed roles
     formData.append('typed_roles', JSON.stringify(typedRoles));
 
-    appendProfileAvatarFields(formData, { avatarFile, pendingClearAvatar });
+    appendProfileAvatarFields(formData, { avatarFile });
 
     try {
       const updated = await updateProfileMutation.mutateAsync(formData);
       syncResumeFromProfile(updated);
       setInitialAvatarUrl(updated?.avatar || null);
       setAvatarFile(null);
-      setPendingClearAvatar(false);
       toast.success('Profile details updated successfully.');
     } catch (err) {
       handleServerFormErrors(err, setProfileError, 'Failed to update profile.');
@@ -285,7 +308,7 @@ export function DashboardProfilePage() {
 
   if (isLoading) {
     return (
-      <div className="space-y-6 max-w-5xl">
+      <div className="space-y-6 max-w-5xl min-w-0">
         <Skeleton className="h-8 w-48" />
         <Card className="border-border/80 bg-surface/90">
           <CardContent className="p-6 space-y-4">
@@ -299,7 +322,7 @@ export function DashboardProfilePage() {
   }
 
   return (
-    <div className="space-y-6 max-w-5xl">
+    <div className="space-y-6 max-w-5xl min-w-0">
       {/* Header */}
       <div>
         <h1 className="font-mono text-xl font-bold text-text">$ edit_profile</h1>
@@ -443,27 +466,6 @@ export function DashboardProfilePage() {
                   />
                 </div>
 
-                <div className="flex items-center gap-2 pt-1">
-                  <Controller
-                    name="is_available_for_hire"
-                    control={profileControl}
-                    render={({ field: { value, onChange, ref, name } }) => (
-                      <input
-                        type="checkbox"
-                        id="hire_available"
-                        ref={ref}
-                        name={name}
-                        checked={Boolean(value)}
-                        onChange={(e) => onChange(e.target.checked)}
-                        className="rounded border-border bg-surface-2 text-accent focus:ring-accent"
-                      />
-                    )}
-                  />
-                  <label htmlFor="hire_available" className="font-mono text-xs text-text select-none cursor-pointer">
-                    Available for hire / taking new clients
-                  </label>
-                </div>
-
                 {/* Social Links */}
                 <div className="pt-3 border-t border-border/80 space-y-3">
                   <p className="font-mono text-xs font-semibold text-text">Social Profiles & Links</p>
@@ -537,22 +539,17 @@ export function DashboardProfilePage() {
                 value={avatarFile || initialAvatarUrl}
                 previewClassName="aspect-square max-w-[220px] mx-auto rounded-full overflow-hidden"
                 helperText="JPG, PNG or WebP under 2 MB"
+                deleteLabel="Delete avatar"
+                disabled={avatarDeleting || updateProfileMutation.isPending}
+                onRequestDelete={handleDeleteAvatar}
                 onChange={(file) => {
                   if (file instanceof File) {
                     setAvatarFile(file);
-                    setPendingClearAvatar(false);
-                    return;
-                  }
-                  if (file === null && initialAvatarUrl) {
-                    setAvatarFile(null);
-                    setPendingClearAvatar(true);
                   }
                 }}
               />
-              {pendingClearAvatar && initialAvatarUrl ? (
-                <p className="font-mono text-xs text-warning">
-                  Avatar will be removed when you save profile details.
-                </p>
+              {avatarDeleting ? (
+                <p className="font-mono text-xs text-accent">Removing avatar…</p>
               ) : null}
             </CardContent>
           </Card>

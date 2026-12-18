@@ -8,6 +8,7 @@ import { useAuth } from '../../context/AuthContext';
 import { cn } from '../../utils/cn';
 import PageContainer from './PageContainer';
 import MobileMenu from './MobileMenu';
+import AvailabilityControl from './AvailabilityControl';
 import Skeleton from '../ui/Skeleton';
 
 // Sections on the single-page site
@@ -95,7 +96,7 @@ export function Navbar() {
     <>
       <header className="sticky top-0 z-40 w-full bg-bg/85 backdrop-blur-md border-b border-border/80 transition-colors duration-200">
       <PageContainer>
-        <div className="flex items-center justify-between h-16">
+        <div className="flex items-center justify-between h-16 gap-2 min-w-0">
 
           {/* ── Logo with blinking block cursor ───────────────────── */}
           <a
@@ -108,13 +109,13 @@ export function Navbar() {
                 navigate('/', { replace: true });
               }
             }}
-            className="flex items-center gap-1.5 font-mono text-base sm:text-lg font-bold text-text hover:text-accent transition-colors select-none"
+            className="flex items-center gap-1.5 font-mono text-base sm:text-lg font-bold text-text hover:text-accent transition-colors select-none min-w-0 shrink"
           >
-            <span className="text-accent">$</span>
+            <span className="text-accent shrink-0">$</span>
             {profileLoading ? (
               <Skeleton className="h-5 w-24" />
             ) : (
-              <span>{logoText || '—'}</span>
+              <span className="truncate">{logoText || '—'}</span>
             )}
             <span
               className="inline-block w-2.5 h-4 sm:h-5 bg-accent ml-0.5 animate-blink"
@@ -160,7 +161,8 @@ export function Navbar() {
           </nav>
 
           {/* ── Right controls ────────────────────────────────────── */}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
+            <AvailabilityControl />
             <button
               type="button"
               onClick={toggleTheme}

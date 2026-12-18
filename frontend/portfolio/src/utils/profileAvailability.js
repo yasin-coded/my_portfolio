@@ -8,5 +8,6 @@ export function parseIsAvailableForHire(value) {
     if (s === 'true' || s === '1' || s === 'yes' || s === 'on') return true;
     if (s === 'false' || s === '0' || s === 'no' || s === 'off' || s === '') return false;
   }
-  return value == null ? true : Boolean(value);
+  if (value == null) return false;
+  return Boolean(value);
 }

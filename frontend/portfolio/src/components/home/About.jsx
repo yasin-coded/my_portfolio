@@ -67,7 +67,7 @@ export function About() {
   const bioText = profile?.bio?.trim() || profile?.hero_pitch?.trim() || '';
   const yearsExp = profile?.years_of_experience ?? 0;
   const location = profile?.location?.trim() || '—';
-  const isAvailable = profile ? parseIsAvailableForHire(profile.is_available_for_hire) : true;
+  const isAvailable = profile ? parseIsAvailableForHire(profile.is_available_for_hire) : false;
 
   const educationEntries = education.filter(
     (e) => (e.entry_type || 'EDUCATION') === 'EDUCATION',

@@ -12,6 +12,7 @@ import {
 import { FaGithub } from "react-icons/fa";
 import api from "../../api/axios";
 import { useProjects } from "../../hooks/useResourceQueries";
+import { optimizeCloudinaryUrl } from "../../utils/cloudinaryImage";
 import Pagination from "../ui/Pagination";
 import AnimatedPanel from "../ui/AnimatedPanel";
 import { Card, CardContent } from "../ui/Card";
@@ -241,9 +242,10 @@ export function Projects() {
                   <div className="relative aspect-video w-full overflow-hidden bg-surface-2 border-b border-border/60">
                     {project.cover_image ? (
                       <img
-                        src={project.cover_image}
+                        src={optimizeCloudinaryUrl(project.cover_image, { width: 960 })}
                         alt={`${project.title} screenshot`}
                         loading="lazy"
+                        decoding="async"
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                       />
                     ) : (

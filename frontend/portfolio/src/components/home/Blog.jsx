@@ -18,6 +18,7 @@ import Badge from '../ui/Badge';
 import Button from '../ui/Button';
 import Skeleton from '../ui/Skeleton';
 import Pagination from '../ui/Pagination';
+import { optimizeCloudinaryUrl } from '../../utils/cloudinaryImage';
 import AnimatedPanel from '../ui/AnimatedPanel';
 import { formatDate } from '../../utils/formatDate';
 import {
@@ -249,9 +250,10 @@ export function Blog() {
                 <div className="relative aspect-video w-full overflow-hidden bg-surface-2 border-b border-border/60">
                   {post.cover_image ? (
                     <img
-                      src={post.cover_image}
+                      src={optimizeCloudinaryUrl(post.cover_image, { width: 960 })}
                       alt={post.title}
                       loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                     />
                   ) : (

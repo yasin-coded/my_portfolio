@@ -25,7 +25,7 @@ class Profile(TimeStampedModel):
     leetcode_url = models.URLField(blank=True)
     codechef_url = models.URLField(blank=True)
     years_of_experience = models.PositiveIntegerField(default=0)
-    is_available_for_hire = models.BooleanField(default=True)
+    is_available_for_hire = models.BooleanField(default=False)
     hero_pitch = models.CharField(max_length=255, blank=True)
     typed_roles = models.JSONField(default=list, blank=True, help_text="List of strings for typing effect in hero")
     logo_text = models.CharField(max_length=50, default="", blank=True)
