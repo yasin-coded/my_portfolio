@@ -296,10 +296,8 @@ export function Blog() {
                       )}
                     </div>
 
-                    <h3 className="font-mono text-base font-bold text-text group-hover:text-accent transition-colors line-clamp-2">
-                      <Link to={`/blog/${post.slug}`}>
-                        {post.title}
-                      </Link>
+                    <h3 className="font-mono text-base font-bold text-text line-clamp-2">
+                      {post.title}
                     </h3>
 
                     {post.excerpt && (

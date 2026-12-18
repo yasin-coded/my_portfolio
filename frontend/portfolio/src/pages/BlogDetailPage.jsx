@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useLayoutEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import ReactMarkdown from 'react-markdown';
@@ -31,6 +31,7 @@ import { commentSchema, parseApiError } from '../utils/validators';
 export function BlogDetailPage() {
   const { slug } = useParams();
   const queryClient = useQueryClient();
+
   const [copied, setCopied] = useState(false);
   const [replyTo, setReplyTo] = useState(null); // { id, name }
   const commentFormRef = useRef(null);
@@ -53,6 +54,13 @@ export function BlogDetailPage() {
     },
     staleTime: 1000 * 60 * 2,
   });
+
+  useLayoutEffect(() => {
+    if (postLoading) return;
+    window.scrollTo(0, 0);
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+  }, [slug, postLoading]);
 
   // ── Fetch Approved Comments ──────────────────────────────────────
   const { data: commentsData = [], isLoading: commentsLoading } = useQuery({

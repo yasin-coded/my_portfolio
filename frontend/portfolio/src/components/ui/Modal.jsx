@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { cn } from '../../utils/cn';
@@ -14,8 +14,14 @@ export function Modal({
   maxWidth = 'max-w-md',
 }) {
   const modalRef = useRef(null);
+  const modalBodyRef = useRef(null);
   const previousActiveElement = useRef(null);
   const onCloseRef = useRef(onClose);
+
+  useLayoutEffect(() => {
+    if (!isOpen) return;
+    modalBodyRef.current?.scrollTo(0, 0);
+  }, [isOpen, title]);
 
   useEffect(() => {
     onCloseRef.current = onClose;
@@ -143,7 +149,12 @@ export function Modal({
           </button>
         </div>
 
-        <div className="p-5 overflow-y-auto text-text text-sm flex-1">{children}</div>
+        <div
+          ref={modalBodyRef}
+          className="p-5 overflow-y-auto text-text text-sm flex-1"
+        >
+          {children}
+        </div>
 
         {footer ? (
           <div className="px-5 py-3.5 bg-surface-2 border-t border-border flex items-center justify-end gap-2.5 shrink-0">

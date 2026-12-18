@@ -1,3 +1,4 @@
+import { useLayoutEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { FaGithub } from 'react-icons/fa';
@@ -28,6 +29,13 @@ export function ProjectDetailPage() {
     },
     staleTime: 1000 * 60 * 5,
   });
+
+  useLayoutEffect(() => {
+    if (isLoading) return;
+    window.scrollTo(0, 0);
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+  }, [slug, isLoading]);
 
   if (isLoading) {
     return (

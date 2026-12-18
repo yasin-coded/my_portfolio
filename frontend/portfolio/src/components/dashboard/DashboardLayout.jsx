@@ -187,7 +187,10 @@ export function DashboardLayout() {
       </aside>
 
       {/* Main Dashboard Content Area */}
-      <main className="flex-1 flex flex-col min-w-0 overflow-y-auto">
+      <main
+        data-dashboard-scroll-root
+        className="flex-1 flex flex-col min-w-0 overflow-y-auto"
+      >
         <div className="p-6 md:p-8 flex-1 pb-[calc(4.75rem+env(safe-area-inset-bottom,0px))] md:pb-8">
           <Outlet />
         </div>

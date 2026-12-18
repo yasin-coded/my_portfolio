@@ -93,12 +93,9 @@ export function DashboardPostsPage() {
       accessor: 'title',
       cell: (row) => (
         <div className="space-y-0.5 max-w-[280px]">
-          <Link
-            to={`/dashboard/posts/${row.slug}/edit`}
-            className="font-mono text-xs font-semibold text-text hover:text-accent transition-colors block truncate"
-          >
+          <span className="font-mono text-xs font-semibold text-text block truncate">
             {row.title}
-          </Link>
+          </span>
           <span className="font-mono text-[10px] text-text-muted/70 block truncate">
             /{row.slug}
           </span>

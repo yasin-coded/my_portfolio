@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { useForm, Controller } from 'react-hook-form';
 import * as z from 'zod';
@@ -73,6 +73,13 @@ export function DashboardPostEditorPage() {
 
   const createPostMutation = useCreatePost();
   const updatePostMutation = useUpdatePost();
+
+  useLayoutEffect(() => {
+    if (isLoadingPost) return;
+    const scrollRoot = document.querySelector('[data-dashboard-scroll-root]');
+    scrollRoot?.scrollTo(0, 0);
+    window.scrollTo(0, 0);
+  }, [slug, isLoadingPost]);
 
   const [activeTab, setActiveTab] = useState('write'); // 'write' | 'preview'
   const [coverFile, setCoverFile] = useState(null); // File object or null

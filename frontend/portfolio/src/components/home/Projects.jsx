@@ -277,10 +277,8 @@ export function Projects() {
                   <CardContent className="p-5 flex-1 flex flex-col justify-between gap-4">
                     <div className="flex flex-col gap-2">
                       <div className="flex items-start justify-between gap-2">
-                        <h3 className="font-mono text-base font-bold text-text group-hover:text-accent transition-colors">
-                          <Link to={`/projects/${project.slug}`}>
-                            {project.title}
-                          </Link>
+                        <h3 className="font-mono text-base font-bold text-text">
+                          {project.title}
                         </h3>
                         {project.completed_date && (
                           <span className="font-mono text-[10px] text-text-muted shrink-0 flex items-center gap-1">
