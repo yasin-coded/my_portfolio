@@ -3,7 +3,6 @@ import { useForm, Controller } from 'react-hook-form';
 import * as z from 'zod';
 import {
   User,
-  LockKeyhole,
   Save,
   Plus,
   X,
@@ -15,7 +14,6 @@ import {
 import {
   useProfile,
   useUpdateProfile,
-  useChangePassword,
 } from '../../hooks/useDashboardData';
 import { Card, CardContent } from '../../components/ui/Card';
 import Button from '../../components/ui/Button';
@@ -58,21 +56,9 @@ const profileSchema = z.object({
   codechef_url: z.string().url('Must be a valid URL').or(z.literal('')).optional(),
 });
 
-const passwordSchema = z
-  .object({
-    old_password: z.string().min(1, 'Current password is required'),
-    new_password: z.string().min(8, 'New password must be at least 8 characters long'),
-    confirm_password: z.string().min(1, 'Please confirm your new password'),
-  })
-  .refine((data) => data.new_password === data.confirm_password, {
-    message: 'New passwords do not match.',
-    path: ['confirm_password'],
-  });
-
 export function DashboardProfilePage() {
   const { data: profile, isLoading } = useProfile();
   const updateProfileMutation = useUpdateProfile();
-  const changePasswordMutation = useChangePassword();
 
   // Avatar and resume files
   const [avatarFile, setAvatarFile] = useState(null);
@@ -115,21 +101,6 @@ export function DashboardProfilePage() {
       facebook_url: '',
       leetcode_url: '',
       codechef_url: '',
-    },
-  });
-
-  // Password Form
-  const {
-    register: registerPassword,
-    handleSubmit: handleSubmitPassword,
-    reset: resetPassword,
-    setError: setPasswordError,
-    formState: { errors: passwordErrors },
-  } = useForm({
-    defaultValues: {
-      old_password: '',
-      new_password: '',
-      confirm_password: '',
     },
   });
 
@@ -309,29 +280,6 @@ export function DashboardProfilePage() {
       toast.success('Profile details updated successfully.');
     } catch (err) {
       handleServerFormErrors(err, setProfileError, 'Failed to update profile.');
-    }
-  };
-
-  // Change password submission
-  const onSubmitPassword = async (values) => {
-    const parsed = passwordSchema.safeParse(values);
-    if (!parsed.success) {
-      parsed.error.issues.forEach((issue) => {
-        const field = issue.path[0];
-        setPasswordError(field, { type: 'manual', message: issue.message });
-      });
-      return;
-    }
-
-    try {
-      await changePasswordMutation.mutateAsync({
-        old_password: values.old_password,
-        new_password: values.new_password,
-      });
-      toast.success('Password changed successfully.');
-      resetPassword();
-    } catch (err) {
-      handleServerFormErrors(err, setPasswordError, 'Failed to change password.');
     }
   };
 
@@ -699,53 +647,6 @@ export function DashboardProfilePage() {
             </CardContent>
           </Card>
 
-          {/* Change Password Card */}
-          <Card className="border-border/80 bg-surface/90">
-            <CardContent className="p-5 space-y-4">
-              <div className="flex items-center gap-2 text-accent font-mono text-xs font-semibold uppercase border-b border-border/80 pb-3">
-                <LockKeyhole className="w-3.5 h-3.5" />
-                <span>Change Password</span>
-              </div>
-
-              <form onSubmit={handleSubmitPassword(onSubmitPassword)} className="space-y-3.5">
-                <Input
-                  label="Current Password"
-                  type="password"
-                  required
-                  error={passwordErrors.old_password?.message}
-                  {...registerPassword('old_password')}
-                />
-
-                <Input
-                  label="New Password"
-                  type="password"
-                  required
-                  helperText="Minimum 8 characters"
-                  error={passwordErrors.new_password?.message}
-                  {...registerPassword('new_password')}
-                />
-
-                <Input
-                  label="Confirm New Password"
-                  type="password"
-                  required
-                  error={passwordErrors.confirm_password?.message}
-                  {...registerPassword('confirm_password')}
-                />
-
-                <Button
-                  type="submit"
-                  variant="outline"
-                  size="sm"
-                  loading={changePasswordMutation.isPending}
-                  disabled={changePasswordMutation.isPending}
-                  className="w-full justify-center font-mono text-xs mt-2"
-                >
-                  Update Password
-                </Button>
-              </form>
-            </CardContent>
-          </Card>
         </div>
       </div>
     </div>

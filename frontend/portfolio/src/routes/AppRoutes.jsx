@@ -22,6 +22,7 @@ import DashboardTaxonomyPage from "../pages/dashboard/DashboardTaxonomyPage";
 import DashboardCommentsPage from "../pages/dashboard/DashboardCommentsPage";
 import DashboardMessagesPage from "../pages/dashboard/DashboardMessagesPage";
 import DashboardProfilePage from "../pages/dashboard/DashboardProfilePage";
+import DashboardAccountSettingsPage from "../pages/dashboard/DashboardAccountSettingsPage";
 
 export function AppRoutes() {
   return (
@@ -62,6 +63,7 @@ export function AppRoutes() {
         <Route path="comments" element={<DashboardCommentsPage />} />
         <Route path="messages" element={<DashboardMessagesPage />} />
         <Route path="profile" element={<DashboardProfilePage />} />
+        <Route path="account" element={<DashboardAccountSettingsPage />} />
       </Route>
     </Routes>
   );

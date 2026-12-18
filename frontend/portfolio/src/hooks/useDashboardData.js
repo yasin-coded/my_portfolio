@@ -561,6 +561,29 @@ export function useUpdateProfile() {
   });
 }
 
+export function useUpdateAccount() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (payload) => {
+      const res = await api.patch('/auth/me/', payload);
+      return res.data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['account'] });
+    },
+  });
+}
+
+export function useAccount() {
+  return useQuery({
+    queryKey: ['account'],
+    queryFn: async () => {
+      const res = await api.get('/auth/me/');
+      return res.data;
+    },
+  });
+}
+
 export function useChangePassword() {
   return useMutation({
     mutationFn: async (payload) => {

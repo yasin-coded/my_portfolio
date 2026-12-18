@@ -9,6 +9,7 @@ import {
   MessageSquare,
   Mail,
   User,
+  UserCog,
   LogOut,
   Home,
   Sun,
@@ -63,6 +64,7 @@ export function DashboardLayout() {
       badgeColor: 'bg-accent text-on-accent',
     },
     { to: '/dashboard/profile', label: 'Profile', icon: User },
+    { to: '/dashboard/account', label: 'Account Settings', icon: UserCog },
   ];
 
   return (

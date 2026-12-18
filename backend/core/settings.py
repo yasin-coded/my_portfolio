@@ -246,8 +246,10 @@ REST_FRAMEWORK = {
 }
 
 # SimpleJWT configuration
+# Note: lowering ACCESS_TOKEN_LIFETIME does not invalidate access tokens already issued;
+# they remain valid until their original exp claim.
 SIMPLE_JWT = {
-    'ACCESS_TOKEN_LIFETIME': timedelta(minutes=60),
+    'ACCESS_TOKEN_LIFETIME': timedelta(minutes=5),
     'REFRESH_TOKEN_LIFETIME': timedelta(days=7),
     'ROTATE_REFRESH_TOKENS': True,
     'BLACKLIST_AFTER_ROTATION': True,

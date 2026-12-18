@@ -1,8 +1,11 @@
 from django.contrib.auth import get_user_model
+from django.contrib.auth.models import update_last_login
 from django.contrib.auth.password_validation import validate_password
+from django.db import transaction
 from rest_framework import serializers
 from rest_framework.exceptions import AuthenticationFailed
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
+from rest_framework_simplejwt.settings import api_settings
 
 User = get_user_model()
 
@@ -18,7 +21,18 @@ class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
     }
 
     def validate(self, attrs):
-        data = super().validate(attrs)
+        # Authenticate only (no JWT) until superuser check passes.
+        data = super(TokenObtainPairSerializer, self).validate(attrs)
+
+        if not self.user.is_superuser:
+            raise AuthenticationFailed('Invalid username or password.')
+
+        refresh = self.get_token(self.user)
+        data['refresh'] = str(refresh)
+        data['access'] = str(refresh.access_token)
+
+        if api_settings.UPDATE_LAST_LOGIN:
+            update_last_login(None, self.user)
 
         data['user'] = {
             'id': self.user.id,
@@ -37,6 +51,16 @@ class UserSerializer(serializers.ModelSerializer):
         model = User
         fields = ('id', 'username', 'email', 'is_superuser')
         read_only_fields = fields
+
+
+class OwnerAccountUpdateSerializer(serializers.ModelSerializer):
+    """Owner may update login email only; username and privileges are read-only."""
+
+    email = serializers.EmailField()
+
+    class Meta:
+        model = User
+        fields = ('email',)
 
 
 class ChangePasswordSerializer(serializers.Serializer):
@@ -59,7 +83,19 @@ class ChangePasswordSerializer(serializers.Serializer):
         return value
 
     def save(self, **kwargs):
+        from accounts.token_blacklist import TokenRevocationError, blacklist_all_tokens_for_user
+
         user = self.context['request'].user
-        user.set_password(self.validated_data['new_password'])
-        user.save()
+        new_password = self.validated_data['new_password']
+
+        try:
+            with transaction.atomic():
+                user.set_password(new_password)
+                user.save(update_fields=['password'])
+                blacklist_all_tokens_for_user(user)
+        except TokenRevocationError:
+            raise serializers.ValidationError(
+                'Could not revoke existing sessions. Your password was not changed. Try again.'
+            )
+
         return user
