@@ -8,7 +8,6 @@ import Skeleton from '../ui/Skeleton';
 import { heroCtaClass } from '../../styles/heroCta';
 import { parseIsAvailableForHire } from '../../utils/profileAvailability';
 import { optimizeCloudinaryUrl } from '../../utils/cloudinaryImage';
-import AvailabilityStatusBox from '../ui/AvailabilityStatusBox';
 import MacWindowTrafficLights from '../ui/MacWindowTrafficLights';
 
 /* ── Typing effect hook ──────────────────────────────────────────────── */
@@ -305,12 +304,6 @@ export function Hero() {
                 {p.description}
               </p>
             ) : null}
-
-            {profileLoading ? (
-              <Skeleton className="h-[3.25rem] w-full max-w-md rounded-lg" />
-            ) : (
-              <AvailabilityStatusBox available={p.openToWork} className="w-full max-w-md" />
-            )}
 
             <div className="flex flex-wrap gap-3">
               <Button
