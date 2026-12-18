@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" role="img" aria-label="yasin">
+  <defs>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&amp;display=swap");
+      .prompt {
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+        font-weight: 500;
+        font-size: 13px;
+      }
+    </style>
+  </defs>
+  <rect width="32" height="32" rx="7" fill="#1b263b"/>
+  <text class="prompt" x="5.5" y="20.5" fill="#778da9">$</text>
+  <text class="prompt" x="14.5" y="20.5" fill="#ffffff">y</text>
+  <rect x="22.5" y="9" width="2.5" height="13" rx="0.5" fill="#778da9"/>
+</svg>
