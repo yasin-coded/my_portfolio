@@ -54,7 +54,7 @@ export function DashboardAvailabilityPage() {
         Availability
       </h1>
       <p className="font-mono text-xs text-text-muted">
-        Controls the public header availability control and hero open-to-work badge.
+        Controls the public About availability card and hero open-to-work badge.
       </p>
 
       <Card className="border-border/80 bg-surface/90">

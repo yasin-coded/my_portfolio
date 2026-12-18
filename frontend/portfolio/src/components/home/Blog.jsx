@@ -8,7 +8,6 @@ import {
   Eye,
   Heart,
   MessageSquare,
-  Search,
   Terminal,
   Sparkles,
 } from 'lucide-react';
@@ -21,6 +20,7 @@ import Pagination from '../ui/Pagination';
 import { optimizeCloudinaryUrl } from '../../utils/cloudinaryImage';
 import AnimatedPanel from '../ui/AnimatedPanel';
 import MacWindowTrafficLights from '../ui/MacWindowTrafficLights';
+import ExpandableSearchField from '../ui/ExpandableSearchField';
 import { formatDate } from '../../utils/formatDate';
 import {
   SectionKicker,
@@ -156,17 +156,12 @@ export function Blog() {
             </SectionDescription>
           </div>
 
-          {/* Search Input */}
-          <div className="relative w-full md:w-72">
-            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setParam(Q.search, e.target.value)}
-              placeholder="grep article_title..."
-              className="w-full bg-surface-2/60 border border-border/80 rounded-md pl-9 pr-4 py-2 font-mono text-xs text-text placeholder:text-text-muted/60 focus:outline-none focus:border-accent transition-colors"
-            />
-          </div>
+          <ExpandableSearchField
+            value={searchQuery}
+            onChange={(e) => setParam(Q.search, e.target.value)}
+            placeholder="grep article_title..."
+            searchLabel="Search articles"
+          />
         </div>
 
         {/* ── Category Chips ─────────────────────────────────────── */}

@@ -62,21 +62,24 @@ function isGreenish({ r, g, b }) {
   return g > 100 && r < 120 && g > r;
 }
 
-async function heroAvailColors(page, expectAvailable) {
-  const box = page.locator('[role="status"]').filter({ hasText: expectAvailable ? 'Open for Opportunities' : 'Not Available' }).first();
-  if ((await box.count()) === 0) {
-    fail(`avail-hero-${expectAvailable ? 'green' : 'red'}`, 'status box not found');
+async function aboutAvailColors(page, expectAvailable) {
+  const about = page.locator('#about');
+  await about.scrollIntoViewIfNeeded();
+  const label = expectAvailable ? 'Open for Opportunities' : 'Not Available';
+  const textEl = about.getByText(label, { exact: true }).first();
+  if ((await textEl.count()) === 0) {
+    fail(`avail-about-${expectAvailable ? 'green' : 'red'}`, 'availability text not found');
     return;
   }
-  const textColor = await box.locator('p.font-semibold').evaluate((el) => getComputedStyle(el).color);
+  const textColor = await textEl.evaluate((el) => getComputedStyle(el).color);
   const rgb = parseRgb(textColor);
   if (!rgb) {
-    fail(`avail-hero-${expectAvailable ? 'green' : 'red'}`, `unparsed color ${textColor}`);
+    fail(`avail-about-${expectAvailable ? 'green' : 'red'}`, `unparsed color ${textColor}`);
     return;
   }
   const ok = expectAvailable ? isGreenish(rgb) : isRedish(rgb);
-  if (ok) pass(`avail-hero-${expectAvailable ? 'green' : 'red'}`, textColor);
-  else fail(`avail-hero-${expectAvailable ? 'green' : 'red'}`, textColor);
+  if (ok) pass(`avail-about-${expectAvailable ? 'green' : 'red'}`, textColor);
+  else fail(`avail-about-${expectAvailable ? 'green' : 'red'}`, textColor);
 }
 
 async function main() {
@@ -89,19 +92,7 @@ async function main() {
   await pub.setViewportSize({ width: 390, height: 844 });
   await pub.goto(`${BASE_URL}/`, { waitUntil: 'networkidle', timeout: 30_000 });
 
-  const availBtn = pub.getByRole('button', { name: /availability status/i });
-  await availBtn.click();
-  await pub.waitForTimeout(300);
-  const panel = pub.getByRole('region', { name: 'Availability' });
-  if (await panel.isVisible()) pass('avail-header-expand');
-  else fail('avail-header-expand', 'panel not visible');
-
-  await heroAvailColors(pub, false);
-
-  await pub.keyboard.press('Escape');
-  await pub.waitForTimeout(200);
-  if (!(await panel.isVisible().catch(() => false))) pass('avail-escape-close');
-  else fail('avail-escape-close', 'panel still visible');
+  await aboutAvailColors(pub, false);
 
   await pub.getByRole('button', { name: /Switch to (dark|light) mode/i }).click();
   await pub.waitForTimeout(300);
@@ -117,17 +108,17 @@ async function main() {
     if (patchRes.ok()) {
       hireState = true;
       await pub.reload({ waitUntil: 'networkidle' });
-      await heroAvailColors(pub, true);
+      await aboutAvailColors(pub, true);
       await patchRes;
       await context.request.patch(`${API_URL}/profile/`, {
         headers: { Authorization: `Bearer ${access}` },
         data: { is_available_for_hire: false },
       });
     } else {
-      skip('avail-hero-green', `PATCH profile ${patchRes.status()}`);
+      skip('avail-about-green', `PATCH profile ${patchRes.status()}`);
     }
   } else {
-    skip('avail-hero-green', 'no auth for PATCH');
+    skip('avail-about-green', 'no auth for PATCH');
   }
 
   await pub.close();

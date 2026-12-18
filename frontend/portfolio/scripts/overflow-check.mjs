@@ -96,26 +96,6 @@ async function gotoReady(page, url) {
   await page.waitForTimeout(300);
 }
 
-async function toggleAvailability(page, expand) {
-  const button = page.getByRole('button', {
-    name: /availability status/i,
-  });
-  const visible = await button.isVisible().catch(() => false);
-  if (!visible) return false;
-
-  const expanded = await button.getAttribute('aria-expanded');
-  const isOpen = expanded === 'true';
-  if (expand && !isOpen) {
-    await button.click();
-    await page.waitForTimeout(350);
-  }
-  if (!expand && isOpen) {
-    await button.click();
-    await page.waitForTimeout(350);
-  }
-  return true;
-}
-
 async function obtainAuthTokens(request) {
   const username = process.env.OVERFLOW_TEST_USERNAME;
   const password = process.env.OVERFLOW_TEST_PASSWORD;
@@ -216,43 +196,11 @@ async function main() {
         continue;
       }
 
-      const okCollapsed = await recordCheck(page, {
+      const okRoute = await recordCheck(page, {
         width,
         route: label,
-        availabilityState: 'collapsed',
       });
-      if (!okCollapsed) allPass = false;
-
-      if (path === '/' || path === OWNER_LOGIN_PATH) {
-        try {
-          const hasControl = await toggleAvailability(page, true);
-          if (!hasControl) {
-            logLine({
-              status: 'BLOCKED',
-              width,
-              route: label,
-              availabilityState: 'expanded',
-              detail: 'availability control not found',
-            });
-          } else {
-            const okExpanded = await recordCheck(page, {
-              width,
-              route: label,
-              availabilityState: 'expanded',
-            });
-            if (!okExpanded) allPass = false;
-            await toggleAvailability(page, false);
-          }
-        } catch (err) {
-          logLine({
-            status: 'BLOCKED',
-            width,
-            route: label,
-            availabilityState: 'expanded',
-            detail: err.message,
-          });
-        }
-      }
+      if (!okRoute) allPass = false;
     }
 
     if (blockedDashboard) {

@@ -8,7 +8,6 @@ import { useAuth } from '../../context/AuthContext';
 import { cn } from '../../utils/cn';
 import PageContainer from './PageContainer';
 import MobileMenu from './MobileMenu';
-import AvailabilityControl from './AvailabilityControl';
 import Skeleton from '../ui/Skeleton';
 
 // Sections on the single-page site
@@ -162,7 +161,6 @@ export function Navbar() {
 
           {/* ── Right controls ────────────────────────────────────── */}
           <div className="flex items-center gap-2 shrink-0">
-            <AvailabilityControl />
             <button
               type="button"
               onClick={toggleTheme}

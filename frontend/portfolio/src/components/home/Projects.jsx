@@ -4,7 +4,6 @@ import { useQuery } from "@tanstack/react-query";
 import {
   FolderGit2,
   ExternalLink,
-  Search,
   Terminal,
   Sparkles,
   Calendar,
@@ -20,6 +19,7 @@ import { Card, CardContent } from "../ui/Card";
 import Badge from "../ui/Badge";
 import Button from "../ui/Button";
 import Skeleton from "../ui/Skeleton";
+import ExpandableSearchField from "../ui/ExpandableSearchField";
 import { formatMonthYear } from "../../utils/formatDate";
 import ErrorBoundary from "../ui/ErrorBoundary";
 import {
@@ -157,16 +157,12 @@ export function Projects() {
               </SectionDescription>
             </div>
 
-            <div className="relative w-full md:w-72">
-              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setParam(Q.search, e.target.value)}
-                placeholder="grep project_name..."
-                className="w-full bg-surface-2/60 border border-border/80 rounded-md pl-9 pr-4 py-2 font-mono text-xs text-text placeholder:text-text-muted/60 focus:outline-none focus:border-accent transition-colors"
-              />
-            </div>
+            <ExpandableSearchField
+              value={searchQuery}
+              onChange={(e) => setParam(Q.search, e.target.value)}
+              placeholder="grep project_name..."
+              searchLabel="Search projects"
+            />
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
