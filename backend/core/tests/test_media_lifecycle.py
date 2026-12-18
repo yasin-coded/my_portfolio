@@ -350,6 +350,10 @@ class ExtensionAwareCloudinaryStorageTests(TestCase):
 
             _, upload_kwargs = mock_upload.call_args
             self.assertEqual(upload_kwargs['resource_type'], 'raw')
+            self.assertEqual(
+                upload_kwargs['access_control'],
+                [{'access_type': 'anonymous'}],
+            )
 
             self.assertTrue(storage.delete(saved))
             _, destroy_kwargs = mock_destroy.call_args

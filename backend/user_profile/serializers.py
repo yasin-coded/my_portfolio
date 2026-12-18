@@ -9,6 +9,7 @@ from core.media_lifecycle import (
     parse_clear_flag,
     purge_replaced_files,
 )
+from core.cloudinary_resume import public_resume_url
 from core.utils import absolute_media_url, validate_image_file, validate_pdf_file
 
 
@@ -131,6 +132,6 @@ class ProfileSerializer(serializers.ModelSerializer):
         if data.get('avatar'):
             data['avatar'] = absolute_media_url(request, instance.avatar)
         if data.get('resume'):
-            data['resume'] = absolute_media_url(request, instance.resume)
+            data['resume'] = public_resume_url(request, instance.resume)
 
         return data
