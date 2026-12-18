@@ -8,6 +8,8 @@ import Skeleton from '../ui/Skeleton';
 import { heroCtaClass } from '../../styles/heroCta';
 import { parseIsAvailableForHire } from '../../utils/profileAvailability';
 import { optimizeCloudinaryUrl } from '../../utils/cloudinaryImage';
+import AvailabilityStatusBox from '../ui/AvailabilityStatusBox';
+import MacWindowTrafficLights from '../ui/MacWindowTrafficLights';
 
 /* ── Typing effect hook ──────────────────────────────────────────────── */
 function useTypingEffect(lines, speed = 38) {
@@ -59,11 +61,7 @@ function CodeWindow({ name, role, focus }) {
     <div className="vk-code-window vk-light-panel w-full min-w-0 rounded-lg border border-border bg-surface overflow-hidden">
       {/* Window chrome */}
       <div className="flex items-center justify-between px-4 py-2.5 bg-surface-2 border-b border-border select-none">
-        <div className="vk-mac-traffic" aria-hidden="true">
-          <span className="vk-mac-traffic__dot vk-mac-traffic__dot--close" />
-          <span className="vk-mac-traffic__dot vk-mac-traffic__dot--minimize" />
-          <span className="vk-mac-traffic__dot vk-mac-traffic__dot--zoom" />
-        </div>
+        <MacWindowTrafficLights />
         <span className="vk-code-window-title font-mono text-xs">profile.py</span>
         <Terminal className="w-3.5 h-3.5 text-text-muted" />
       </div>
@@ -307,6 +305,12 @@ export function Hero() {
                 {p.description}
               </p>
             ) : null}
+
+            {profileLoading ? (
+              <Skeleton className="h-[3.25rem] w-full max-w-md rounded-lg" />
+            ) : (
+              <AvailabilityStatusBox available={p.openToWork} className="w-full max-w-md" />
+            )}
 
             <div className="flex flex-wrap gap-3">
               <Button

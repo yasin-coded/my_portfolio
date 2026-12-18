@@ -1,6 +1,7 @@
 import { Link, useLocation } from 'react-router-dom';
 import PageContainer from '../components/layout/PageContainer';
 import Button from '../components/ui/Button';
+import { MacWindowTrafficLights } from '../components/ui/MacWindowTrafficLights';
 
 export function NotFoundPage() {
   const location = useLocation();
@@ -10,13 +11,9 @@ export function NotFoundPage() {
       <div className="w-full max-w-lg bg-surface border border-border rounded-lg shadow-xl overflow-hidden">
         {/* Terminal Header */}
         <div className="flex items-center justify-between px-4 py-3 bg-surface-2 border-b border-border">
-          <div className="flex items-center gap-2">
-            <div className="flex gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-full bg-danger" />
-              <span className="w-2.5 h-2.5 rounded-full bg-warning" />
-              <span className="w-2.5 h-2.5 rounded-full bg-success" />
-            </div>
-            <span className="font-mono text-xs text-text-muted ml-2">bash - 404 Not Found</span>
+          <div className="flex items-center gap-2 min-w-0">
+            <MacWindowTrafficLights />
+            <span className="font-mono text-xs text-text-muted truncate">bash - 404 Not Found</span>
           </div>
         </div>
 

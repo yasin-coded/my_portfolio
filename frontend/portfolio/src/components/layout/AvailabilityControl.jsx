@@ -1,9 +1,10 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Search, Circle } from 'lucide-react';
+import { Search } from 'lucide-react';
 import api from '../../api/axios';
 import { cn } from '../../utils/cn';
 import { parseIsAvailableForHire } from '../../utils/profileAvailability';
+import AvailabilityStatusBox from '../ui/AvailabilityStatusBox';
 
 export function AvailabilityControl() {
   const [open, setOpen] = useState(false);
@@ -45,11 +46,13 @@ export function AvailabilityControl() {
         type="button"
         aria-expanded={open}
         aria-controls={panelId}
+        aria-haspopup="region"
         aria-label={open ? 'Close availability status' : 'Show availability status'}
         onClick={() => setOpen((v) => !v)}
         className={cn(
           'flex items-center justify-center min-h-[38px] min-w-[38px] rounded-md border border-border/60',
           'text-text-muted hover:text-accent hover:border-accent/50 hover:bg-surface-2 transition-colors',
+          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60',
           open && 'border-accent/60 text-accent bg-surface-2',
         )}
       >
@@ -64,29 +67,24 @@ export function AvailabilityControl() {
         className={cn(
           !open && 'hidden',
           open &&
-            'absolute right-0 top-full mt-2 z-50 origin-top-right opacity-100 scale-100 pointer-events-auto',
+            'absolute right-0 top-[calc(100%+0.35rem)] z-50 w-[min(calc(100vw-1.5rem),16.5rem)]',
           open &&
-            'rounded-lg border border-border/80 bg-surface shadow-lg font-mono text-xs overflow-hidden',
-          open && 'w-max max-w-[min(calc(100vw-1.5rem),18rem)]',
-          open &&
-            'motion-safe:transition-all motion-safe:duration-200 motion-reduce:transition-none',
+            'motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95 motion-reduce:animate-none',
+          open && 'motion-safe:duration-200 motion-reduce:duration-0',
+          open && 'shadow-lg pointer-events-auto',
         )}
       >
-        <div className="px-3 py-2.5 space-y-2 max-w-full">
-          <p className="text-[10px] uppercase tracking-widest text-text-muted">Availability</p>
-          <div className="flex items-start gap-2">
-            <Circle
-              className={cn(
-                'w-3 h-3 mt-0.5 shrink-0 fill-current',
-                available ? 'text-success' : 'text-danger',
-              )}
-              aria-hidden
-            />
-            <p className="text-text font-medium leading-snug break-words">
-              {available ? 'Open for Opportunities' : 'Not Available'}
-            </p>
-          </div>
-        </div>
+        {open ? (
+          <AvailabilityStatusBox
+            available={available}
+            showHeading
+            compact
+            className={cn(
+              'shadow-none',
+              available ? 'border-success/50' : 'border-danger/50',
+            )}
+          />
+        ) : null}
       </div>
     </div>
   );

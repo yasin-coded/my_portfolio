@@ -20,6 +20,7 @@ import Skeleton from '../ui/Skeleton';
 import Pagination from '../ui/Pagination';
 import { optimizeCloudinaryUrl } from '../../utils/cloudinaryImage';
 import AnimatedPanel from '../ui/AnimatedPanel';
+import MacWindowTrafficLights from '../ui/MacWindowTrafficLights';
 import { formatDate } from '../../utils/formatDate';
 import {
   SectionKicker,
@@ -258,11 +259,7 @@ export function Blog() {
                     />
                   ) : (
                     <div className="w-full h-full flex flex-col justify-between p-4 font-mono text-xs bg-gradient-to-br from-surface to-surface-2">
-                      <div className="flex items-center gap-1.5 opacity-60">
-                        <span className="w-2 h-2 rounded-full bg-danger" />
-                        <span className="w-2 h-2 rounded-full bg-warning" />
-                        <span className="w-2 h-2 rounded-full bg-success" />
-                      </div>
+                      <MacWindowTrafficLights className="opacity-60" />
                       <div className="text-center font-bold text-accent tracking-wider line-clamp-2">
                         {post.title}
                       </div>

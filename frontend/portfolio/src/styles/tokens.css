@@ -100,6 +100,8 @@
 }
 
 html.light {
+  --vk-status-green: #15803d;
+  --vk-status-red: #dc2626;
   --bg: #e0e1dd;
   --surface: #f4f5f2;
   --surface-2: color-mix(in srgb, #778da9 22%, #e0e1dd);
@@ -295,6 +297,26 @@ html.light .vk-light-panel {
   border-radius: 9999px;
   flex-shrink: 0;
   box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.12);
+}
+
+.vk-avail-panel--yes {
+  border-color: color-mix(in srgb, var(--vk-status-green) 58%, var(--border));
+  background-color: color-mix(in srgb, var(--vk-status-green) 16%, var(--surface));
+}
+
+.vk-avail-panel--no {
+  border-color: color-mix(in srgb, var(--vk-status-red) 58%, var(--border));
+  background-color: color-mix(in srgb, var(--vk-status-red) 14%, var(--surface));
+}
+
+.vk-avail-icon--yes,
+.vk-avail-text--yes {
+  color: var(--vk-status-green);
+}
+
+.vk-avail-icon--no,
+.vk-avail-text--no {
+  color: var(--vk-status-red);
 }
 
 .vk-mac-traffic__dot--close {

@@ -30,6 +30,7 @@ import {
 } from './TerminalSectionHeading';
 import { formatDate, formatMonthYear } from '../../utils/formatDate';
 import { parseIsAvailableForHire } from '../../utils/profileAvailability';
+import { cn } from '../../utils/cn';
 
 export function About() {
   const [activeTab, setActiveTab] = useState('experience');
@@ -131,12 +132,27 @@ export function About() {
                 </div>
               </div>
 
-              <div className="vk-light-panel flex items-center gap-3 p-3 rounded-lg bg-surface-2/60 border border-border/50">
-                <CheckCircle2 className="w-5 h-5 text-success shrink-0" />
+              <div
+                className={cn(
+                  'vk-light-panel flex items-center gap-3 p-3 rounded-lg border font-mono',
+                  isAvailable ? 'vk-avail-panel--yes' : 'vk-avail-panel--no',
+                )}
+              >
+                <CheckCircle2
+                  className={cn(
+                    'w-5 h-5 shrink-0',
+                    isAvailable ? 'vk-avail-icon--yes' : 'vk-avail-icon--no',
+                  )}
+                />
                 <div>
-                  <p className="font-mono text-xs text-text-muted">Availability</p>
-                  <p className="font-mono text-sm font-semibold text-success">
-                    {isAvailable ? 'Open for Opportunities' : 'Currently Engaged'}
+                  <p className="text-xs text-text-muted">Availability</p>
+                  <p
+                    className={cn(
+                      'text-sm font-semibold',
+                      isAvailable ? 'vk-avail-text--yes' : 'vk-avail-text--no',
+                    )}
+                  >
+                    {isAvailable ? 'Open for Opportunities' : 'Not Available'}
                   </p>
                 </div>
               </div>

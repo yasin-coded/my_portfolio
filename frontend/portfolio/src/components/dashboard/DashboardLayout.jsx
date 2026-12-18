@@ -24,6 +24,7 @@ import { useDashboardStats } from '../../hooks/useDashboardData';
 import { cn } from '../../utils/cn';
 import Button from '../ui/Button';
 import { OWNER_LOGIN_PATH } from '../../routes/routePaths';
+import DashboardMobileBottomNav from './DashboardMobileBottomNav';
 
 export function DashboardLayout() {
   const { user, logout } = useAuth();
@@ -44,15 +45,16 @@ export function DashboardLayout() {
   };
 
   const menuItems = [
-    { to: '/dashboard', label: 'Overview', icon: LayoutDashboard, end: true },
-    { to: '/dashboard/posts', label: 'Posts', icon: FileText },
-    { to: '/dashboard/projects', label: 'Projects', icon: FolderGit2 },
-    { to: '/dashboard/skills', label: 'Skills', icon: Wrench },
-    { to: '/dashboard/experience', label: 'Experience', icon: GraduationCap },
-    { to: '/dashboard/taxonomy', label: 'Taxonomy', icon: Tags },
+    { to: '/dashboard', label: 'Overview', shortLabel: 'Home', icon: LayoutDashboard, end: true },
+    { to: '/dashboard/posts', label: 'Posts', shortLabel: 'Posts', icon: FileText },
+    { to: '/dashboard/projects', label: 'Projects', shortLabel: 'Proj', icon: FolderGit2 },
+    { to: '/dashboard/skills', label: 'Skills', shortLabel: 'Skills', icon: Wrench },
+    { to: '/dashboard/experience', label: 'Experience', shortLabel: 'Exp', icon: GraduationCap },
+    { to: '/dashboard/taxonomy', label: 'Taxonomy', shortLabel: 'Tags', icon: Tags },
     {
       to: '/dashboard/comments',
       label: 'Comments',
+      shortLabel: 'Cmnt',
       icon: MessageSquare,
       badge: stats?.pending_comments > 0 ? stats.pending_comments : null,
       badgeColor: 'bg-warning text-bg',
@@ -60,14 +62,24 @@ export function DashboardLayout() {
     {
       to: '/dashboard/messages',
       label: 'Messages',
+      shortLabel: 'Mail',
       icon: Mail,
       badge: stats?.unread_messages > 0 ? stats.unread_messages : null,
       badgeColor: 'bg-accent text-on-accent',
     },
-    { to: '/dashboard/profile', label: 'Profile', icon: User },
-    { to: '/dashboard/availability', label: 'Availability', icon: Briefcase },
-    { to: '/dashboard/account', label: 'Account Settings', icon: UserCog },
+    { to: '/dashboard/profile', label: 'Profile', shortLabel: 'Prof', icon: User },
+    { to: '/dashboard/availability', label: 'Availability', shortLabel: 'Avail', icon: Briefcase },
+    { to: '/dashboard/account', label: 'Account Settings', shortLabel: 'Acct', icon: UserCog },
   ];
+
+  const primaryMobileTo = new Set([
+    '/dashboard',
+    '/dashboard/posts',
+    '/dashboard/projects',
+    '/dashboard/messages',
+  ]);
+  const primaryItems = menuItems.filter((item) => primaryMobileTo.has(item.to));
+  const overflowItems = menuItems.filter((item) => !primaryMobileTo.has(item.to));
 
   return (
     <div className="min-h-screen bg-bg text-text flex flex-col md:flex-row transition-colors duration-200 min-w-0">
@@ -123,8 +135,8 @@ export function DashboardLayout() {
           <span className="text-accent font-semibold">{user?.username || 'admin'}</span>
         </div>
 
-        {/* Nav Items */}
-        <nav className="flex-1 p-3 grid grid-cols-2 sm:grid-cols-3 md:flex md:flex-col gap-1 md:overflow-y-auto min-w-0">
+        {/* Nav Items — desktop sidebar only */}
+        <nav className="hidden md:flex flex-1 p-3 flex-col gap-1 overflow-y-auto min-w-0">
           {menuItems.map((item) => {
             const Icon = item.icon;
             return (
@@ -176,10 +188,15 @@ export function DashboardLayout() {
 
       {/* Main Dashboard Content Area */}
       <main className="flex-1 flex flex-col min-w-0 overflow-y-auto">
-        <div className="p-6 md:p-8 flex-1">
+        <div className="p-6 md:p-8 flex-1 pb-[calc(4.75rem+env(safe-area-inset-bottom,0px))] md:pb-8">
           <Outlet />
         </div>
       </main>
+
+      <DashboardMobileBottomNav
+        primaryItems={primaryItems}
+        overflowItems={overflowItems}
+      />
     </div>
   );
 }
