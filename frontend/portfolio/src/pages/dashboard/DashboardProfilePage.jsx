@@ -617,7 +617,7 @@ export function DashboardProfilePage() {
                       loading={resumeDeleting}
                       disabled={resumeBusy}
                       onClick={handleDeleteResume}
-                      className="text-danger border-danger/40 hover:bg-danger/10 hover:text-danger"
+                      className="text-vk-status-red border-vk-status-red/60 bg-vk-status-red/10 hover:bg-vk-status-red/20 hover:border-vk-status-red hover:text-vk-status-red"
                     >
                       Delete
                     </Button>

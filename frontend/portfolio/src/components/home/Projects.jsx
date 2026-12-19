@@ -105,25 +105,28 @@ export function Projects() {
   const totalCount = data?.count ?? 0;
 
   // ── Unfiltered total and category counts ──────────────────────────
-  const { data: allProjectsData } = useQuery({
-    queryKey: ['projects-all-unfiltered'],
+  const { data: projectTaxonomy } = useQuery({
+    queryKey: ['projects-taxonomy-counts'],
     queryFn: async () => {
-      const res = await api.get('/projects/', { params: { page: 1, page_size: 50 } });
-      return res.data && Array.isArray(res.data.results)
-        ? res.data
-        : { count: 0, next: null, previous: null, results: [] };
+      const allRes = await api.get('/projects/', { params: { page: 1, page_size: 1 } });
+      const countByCategory = {};
+      await Promise.all(
+        CATEGORIES.filter((c) => c.id !== 'ALL').map(async ({ id }) => {
+          const res = await api.get('/projects/', { params: { category: id, page_size: 1 } });
+          countByCategory[id] = res.data?.count ?? 0;
+        }),
+      );
+      return { total: allRes.data?.count ?? 0, countByCategory };
     },
     staleTime: 1000 * 60 * 5,
   });
 
-  const totalProjects = allProjectsData?.count ?? totalCount;
+  const totalProjects = projectTaxonomy?.total ?? totalCount;
+  const categoryCounts = projectTaxonomy?.countByCategory ?? {};
 
-  const categoryCounts = (allProjectsData?.results || []).reduce((acc, p) => {
-    if (p.category) {
-      acc[p.category] = (acc[p.category] || 0) + 1;
-    }
-    return acc;
-  }, {});
+  const visibleCategories = CATEGORIES.filter(
+    ({ id }) => id === 'ALL' || (categoryCounts[id] ?? 0) > 0,
+  );
 
   // ── Guard: if page is beyond last, fall back to page 1 ─────────
   useEffect(() => {
@@ -132,6 +135,15 @@ export function Projects() {
       goToPage(1);
     }
   }, [totalCount, currentPage]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (
+      selectedCategory !== 'ALL' &&
+      !visibleCategories.some(({ id }) => id === selectedCategory)
+    ) {
+      setParam(Q.category, 'ALL');
+    }
+  }, [selectedCategory, visibleCategories]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const errorMessage =
     error?.response?.status === 429
@@ -166,10 +178,10 @@ export function Projects() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            {CATEGORIES.map(({ id, label }) => {
+            {visibleCategories.map(({ id, label }) => {
               const isActive = selectedCategory === id;
               const count = id === 'ALL' ? totalProjects : categoryCounts[id] ?? 0;
-              const chipLabel = allProjectsData || id === 'ALL'
+              const chipLabel = projectTaxonomy || id === 'ALL'
                 ? `${label} (${count})`
                 : label;
               return (

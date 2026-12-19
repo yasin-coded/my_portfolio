@@ -260,7 +260,7 @@ export function DashboardMessagesPage() {
                         className={cn(
                           'p-1.5 rounded border transition-colors',
                           msg.is_read
-                            ? 'border-border text-text-muted hover:text-accent hover:border-accent'
+                            ? 'border-vk-status-green/50 text-vk-status-green bg-vk-status-green/10 hover:bg-vk-status-green/20 hover:border-vk-status-green'
                             : 'border-accent text-accent bg-accent/10 hover:bg-accent/20'
                         )}
                       >

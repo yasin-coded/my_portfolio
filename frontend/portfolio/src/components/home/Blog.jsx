@@ -119,14 +119,6 @@ export function Blog() {
   });
   const totalPublished = totalData ?? totalCount;
 
-  // ── Guard: if page is beyond last, fall back to page 1 ───────────
-  useEffect(() => {
-    const totalPages = Math.ceil(totalCount / PAGE_SIZE);
-    if (totalCount > 0 && currentPage > totalPages) {
-      goToPage(1);
-    }
-  }, [totalCount, currentPage]); // eslint-disable-line react-hooks/exhaustive-deps
-
   // ── Fetch categories ──────────────────────────────────────────────
   const { data: categories = [] } = useQuery({
     queryKey: ['categories'],
@@ -136,6 +128,25 @@ export function Blog() {
     },
     staleTime: 1000 * 60 * 10,
   });
+
+  const categoriesWithPosts = categories.filter((cat) => (cat.posts_count ?? 0) > 0);
+
+  // ── Guard: if page is beyond last, fall back to page 1 ───────────
+  useEffect(() => {
+    const totalPages = Math.ceil(totalCount / PAGE_SIZE);
+    if (totalCount > 0 && currentPage > totalPages) {
+      goToPage(1);
+    }
+  }, [totalCount, currentPage]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (
+      selectedCategory !== 'ALL' &&
+      !categoriesWithPosts.some((cat) => cat.slug === selectedCategory)
+    ) {
+      setParam(Q.category, 'ALL');
+    }
+  }, [selectedCategory, categoriesWithPosts]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <section
@@ -177,7 +188,7 @@ export function Blog() {
           >
             All Articles ({totalPublished})
           </button>
-          {categories.map((cat) => {
+          {categoriesWithPosts.map((cat) => {
             const isActive = selectedCategory === cat.slug;
             return (
               <button
