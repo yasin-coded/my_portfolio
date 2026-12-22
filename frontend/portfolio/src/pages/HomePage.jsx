@@ -1,22 +1,18 @@
-import { lazy, Suspense } from 'react';
+import { lazy } from 'react';
 import PageContainer from '../components/layout/PageContainer';
 import Hero from '../components/home/Hero';
 import ErrorBoundary from '../components/ui/ErrorBoundary';
-import Skeleton from '../components/ui/Skeleton';
+import {
+  DeferredHomeSection,
+  BelowFoldSectionPlaceholder,
+} from '../components/home/DeferredHomeSection';
 
 const About = lazy(() => import('../components/home/About'));
 const Projects = lazy(() => import('../components/home/Projects'));
 const Blog = lazy(() => import('../components/home/Blog'));
 const Contact = lazy(() => import('../components/home/Contact'));
 
-function BelowFoldFallback() {
-  return (
-    <div className="py-20 border-t border-border/40 space-y-4" aria-hidden>
-      <Skeleton className="h-8 w-48" />
-      <Skeleton className="h-32 w-full max-w-2xl" />
-    </div>
-  );
-}
+const SECTION_PLACEHOLDER = <BelowFoldSectionPlaceholder />;
 
 export function HomePage() {
   return (
@@ -24,14 +20,38 @@ export function HomePage() {
       <ErrorBoundary>
         <Hero />
       </ErrorBoundary>
-      <ErrorBoundary>
-        <Suspense fallback={<BelowFoldFallback />}>
-          <About />
-          <Projects />
-          <Blog />
-          <Contact />
-        </Suspense>
-      </ErrorBoundary>
+
+      <DeferredHomeSection
+        sectionId="about"
+        minHeight={420}
+        fallback={SECTION_PLACEHOLDER}
+      >
+        <About />
+      </DeferredHomeSection>
+
+      <DeferredHomeSection
+        sectionId="projects"
+        minHeight={520}
+        fallback={SECTION_PLACEHOLDER}
+      >
+        <Projects />
+      </DeferredHomeSection>
+
+      <DeferredHomeSection
+        sectionId="blog"
+        minHeight={520}
+        fallback={SECTION_PLACEHOLDER}
+      >
+        <Blog />
+      </DeferredHomeSection>
+
+      <DeferredHomeSection
+        sectionId="contact"
+        minHeight={400}
+        fallback={SECTION_PLACEHOLDER}
+      >
+        <Contact />
+      </DeferredHomeSection>
     </PageContainer>
   );
 }

@@ -307,9 +307,9 @@ async function verifyPublicBlog(page, posts, runId) {
   const blogListUrl = `${BASE_URL}/?blog_search=${encodeURIComponent(`ui-verify-post-${runId}`)}`;
   await page.goto(blogListUrl, { waitUntil: 'networkidle', timeout: 30_000 });
   await page.locator('#blog').scrollIntoViewIfNeeded();
-
   const section = page.locator('#blog');
   const card = section.locator('.grid > div').filter({ hasText: first.title }).first();
+  await card.waitFor({ state: 'visible', timeout: 25_000 }).catch(() => {});
   if ((await card.count()) === 0) {
     fail('public-blog-cards', `post card not on homepage: ${first.title}`);
     return;
@@ -383,8 +383,8 @@ async function verifyPublicProjects(page, projects, runId) {
   const projectListUrl = `${BASE_URL}/?projects_search=${encodeURIComponent(`ui-verify-project-${runId}`)}`;
   await page.goto(projectListUrl, { waitUntil: 'networkidle' });
   await page.locator('#projects').scrollIntoViewIfNeeded();
-
   const card = page.locator('#projects .grid > div').filter({ hasText: first.title }).first();
+  await card.waitFor({ state: 'visible', timeout: 25_000 }).catch(() => {});
   if ((await card.count()) === 0) {
     fail('public-project-cards', `project card not on homepage: ${first.title}`);
     return;
