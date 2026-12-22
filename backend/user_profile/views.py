@@ -6,6 +6,13 @@ from rest_framework.parsers import MultiPartParser, FormParser, JSONParser
 from django.db import IntegrityError, transaction
 from django.db.utils import ProgrammingError
 
+from core.cloudinary_image import hero_avatar_lcp_url
+from core.public_cache import (
+    apply_profile_public_get_cache,
+    etag_response,
+    profile_etag_token,
+)
+from core.utils import absolute_media_url
 from user_profile.models import Profile
 from user_profile.serializers import ProfileSerializer
 from accounts.permissions import IsOwnerOrReadOnly
@@ -60,6 +67,47 @@ def _get_or_create_profile():
         raise
 
 
+def _load_public_profile():
+    profile = Profile.objects.filter(singleton_id=1).first()
+    if profile:
+        return profile
+    return Profile.objects.order_by('pk').first()
+
+
+class ProfileBootstrapView(APIView):
+    """
+  Public minimal profile payload for early LCP image discovery.
+  ETag follows profile.updated_at and avatar storage key.
+    """
+    permission_classes = [IsOwnerOrReadOnly]
+
+    def get(self, request):
+        profile = _load_public_profile()
+        token = profile_etag_token(profile)
+        if not profile:
+            payload = {
+                'updated_at': None,
+                'avatar': None,
+                'avatar_lcp_url': None,
+            }
+            response = Response(payload, status=status.HTTP_200_OK)
+            apply_profile_public_get_cache(response, request)
+            return etag_response(request, token, response)
+
+        absolute_avatar = (
+            absolute_media_url(request, profile.avatar) if profile.avatar else None
+        )
+        lcp_url = hero_avatar_lcp_url(absolute_avatar) if absolute_avatar else None
+        payload = {
+            'updated_at': profile.updated_at.isoformat() if profile.updated_at else None,
+            'avatar': absolute_avatar,
+            'avatar_lcp_url': lcp_url,
+        }
+        response = Response(payload, status=status.HTTP_200_OK)
+        apply_profile_public_get_cache(response, request)
+        return etag_response(request, token, response)
+
+
 class ProfileView(APIView):
     """
     SPEC B-2 & §4:
@@ -70,7 +118,7 @@ class ProfileView(APIView):
     parser_classes = [MultiPartParser, FormParser, JSONParser]
 
     def get(self, request):
-        profile = Profile.objects.order_by('pk').first()
+        profile = _load_public_profile()
         if not profile:
             # Return 200 OK with default skeleton if profile has not been populated yet
             default_data = {
@@ -96,9 +144,14 @@ class ProfileView(APIView):
                 "typed_roles": [],
                 "logo_text": "",
             }
-            return Response(default_data, status=status.HTTP_200_OK)
+            response = Response(default_data, status=status.HTTP_200_OK)
+            apply_profile_public_get_cache(response, request)
+            return response
         serializer = ProfileSerializer(profile, context={'request': request})
-        return Response(serializer.data, status=status.HTTP_200_OK)
+        token = profile_etag_token(profile)
+        response = Response(serializer.data, status=status.HTTP_200_OK)
+        apply_profile_public_get_cache(response, request)
+        return etag_response(request, token, response)
 
     @transaction.atomic
     def patch(self, request):

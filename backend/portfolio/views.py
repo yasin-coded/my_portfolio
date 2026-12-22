@@ -1,6 +1,10 @@
-from rest_framework import viewsets, filters
+from django.db.models import Count
 from django_filters.rest_framework import DjangoFilterBackend
+from rest_framework import filters, status, viewsets
+from rest_framework.response import Response
+from rest_framework.views import APIView
 
+from core.public_cache import apply_public_get_cache
 from portfolio.models import SkillGroup, SkillSection, Skill, Experience, Education, Project
 from portfolio.serializers import (
     SkillGroupNestedSerializer,
@@ -14,6 +18,37 @@ from portfolio.serializers import (
 from portfolio.filters import SkillFilter, ProjectFilter
 from core.pagination import ProjectPagination
 from accounts.permissions import IsOwnerOrReadOnly
+
+
+class PublicCacheListMixin:
+    def list(self, request, *args, **kwargs):
+        response = super().list(request, *args, **kwargs)
+        apply_public_get_cache(response, request)
+        return response
+
+    def retrieve(self, request, *args, **kwargs):
+        response = super().retrieve(request, *args, **kwargs)
+        apply_public_get_cache(response, request, max_age=120, swr=600)
+        return response
+
+
+class ProjectTaxonomyView(APIView):
+    """Published project totals and per-category counts in one query."""
+
+    permission_classes = [IsOwnerOrReadOnly]
+
+    def get(self, request):
+        total = Project.objects.count()
+        rows = Project.objects.values('category').annotate(count=Count('id'))
+        count_by_category = {choice[0]: 0 for choice in Project.CATEGORY_CHOICES}
+        for row in rows:
+            count_by_category[row['category']] = row['count']
+        response = Response(
+            {'total': total, 'count_by_category': count_by_category},
+            status=status.HTTP_200_OK,
+        )
+        apply_public_get_cache(response, request)
+        return response
 
 
 class SkillGroupViewSet(viewsets.ModelViewSet):
@@ -81,7 +116,7 @@ class EducationViewSet(viewsets.ModelViewSet):
     ordering = ['-start_year']
 
 
-class ProjectViewSet(viewsets.ModelViewSet):
+class ProjectViewSet(PublicCacheListMixin, viewsets.ModelViewSet):
     """
     SPEC §4: GET /api/projects/ (9/page) and /api/projects/<slug>/
     Filter category, is_featured, tech; search title/summary/desc; order -completed_date, display_order.

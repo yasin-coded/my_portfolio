@@ -118,17 +118,17 @@ class CollectstaticCloudinaryCompatTests(TestCase):
             ):
                 execute_from_command_line(['manage.py', 'collectstatic', '--noinput'])
 
-        collected = []
-        for root, _, files in os.walk(static_root):
-            for name in files:
-                collected.append(os.path.join(root, name))
-        compressed = [path for path in collected if path.endswith('.gz') or path.endswith('.br')]
+            collected = []
+            for root, _, files in os.walk(static_root):
+                for name in files:
+                    collected.append(os.path.join(root, name))
+            compressed = [path for path in collected if path.endswith('.gz') or path.endswith('.br')]
 
-        self.assertGreater(len(collected), 50)
-        self.assertGreater(len(compressed), 1)
-        self.assertEqual(upload_calls, [])
-        self.assertEqual(get_commands().get('collectstatic'), 'core')
-        self.assertIn('cloudinary', settings.STORAGES['default']['BACKEND'].lower())
+            self.assertGreater(len(collected), 50)
+            self.assertGreater(len(compressed), 1)
+            self.assertEqual(upload_calls, [])
+            self.assertEqual(get_commands().get('collectstatic'), 'core')
+            self.assertIn('cloudinary', settings.STORAGES['default']['BACKEND'].lower())
 
     def test_collectstatic_whitenoise_local_media_settings(self):
         if settings._CLOUDINARY_CONFIGURED:

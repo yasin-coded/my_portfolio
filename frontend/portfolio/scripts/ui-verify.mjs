@@ -128,12 +128,36 @@ function isGreenish({ r, g, b }) {
   return g > 100 && r < 120 && g > r;
 }
 
+async function setAvailabilityFlag(request, access, value) {
+  const res = await request.patch(`${API_URL}/profile/`, {
+    headers: {
+      Authorization: `Bearer ${access}`,
+      'Content-Type': 'application/json',
+    },
+    data: JSON.stringify({ is_available_for_hire: value }),
+  });
+  if (!res.ok()) {
+    throw new Error(`PATCH is_available_for_hire=${value} failed: ${res.status()}`);
+  }
+  const body = await res.json();
+  const applied =
+    body?.is_available_for_hire === value ||
+    (value === true && (body?.is_available_for_hire === true || body?.is_available_for_hire === 'true'));
+  if (!applied) {
+    throw new Error(
+      `PATCH is_available_for_hire=${value} response mismatch: ${JSON.stringify(body?.is_available_for_hire)}`,
+    );
+  }
+}
+
 async function aboutAvailColors(page, expectAvailable) {
   const about = page.locator('#about');
   await about.scrollIntoViewIfNeeded();
   const label = expectAvailable ? 'Open for Opportunities' : 'Not Available';
-  const textEl = about.getByText(label, { exact: true }).first();
-  if ((await textEl.count()) === 0) {
+  let textEl = about.getByText(label, { exact: true }).first();
+  try {
+    await textEl.waitFor({ state: 'visible', timeout: 20_000 });
+  } catch {
     fail(`avail-about-${expectAvailable ? 'green' : 'red'}`, 'availability text not found');
     return;
   }
@@ -570,12 +594,17 @@ async function main() {
   let auth = { blocked: true };
 
   try {
-    browser = await chromium.launch({ headless: true });
+    browser = await chromium.launch({
+      headless: true,
+      args: ['--disable-http-cache'],
+    });
     context = await browser.newContext({ locale: 'en-US' });
     auth = await obtainAuthTokens(context.request);
     if (auth.blocked) {
       throw new Error('Login failed with OVERFLOW_TEST_USERNAME / OVERFLOW_TEST_PASSWORD.');
     }
+
+    await setAvailabilityFlag(context.request, auth.access, false);
 
     const postFix = await createDisposablePostFixtures(context.request, auth.access, runId, 2);
     const projFix = await createDisposableProjectFixtures(context.request, auth.access, runId, 2);
@@ -600,20 +629,15 @@ async function main() {
     await pub.getByRole('button', { name: /Switch to (dark|light) mode/i }).click();
     pass('avail-theme-toggle');
 
-    const patchRes = await context.request.patch(`${API_URL}/profile/`, {
-      headers: { Authorization: `Bearer ${auth.access}` },
-      data: { is_available_for_hire: true },
-    });
-    if (!patchRes.ok()) {
-      fail('avail-about-green', `PATCH profile ${patchRes.status()}`);
-    } else {
-      await pub.reload({ waitUntil: 'networkidle' });
-      await aboutAvailColors(pub, true);
-      await context.request.patch(`${API_URL}/profile/`, {
-        headers: { Authorization: `Bearer ${auth.access}` },
-        data: { is_available_for_hire: false },
-      });
+    try {
+      await setAvailabilityFlag(context.request, auth.access, true);
+    } catch (err) {
+      fail('avail-about-green', err.message);
+      throw new Error('availability setup failed');
     }
+    await pub.reload({ waitUntil: 'networkidle', timeout: 30_000 });
+    await aboutAvailColors(pub, true);
+    await setAvailabilityFlag(context.request, auth.access, false);
 
     await verifyPublicBlog(pub, fixturePosts, runId);
     await verifyPublicProjects(pub, fixtureProjects, runId);

@@ -21,9 +21,22 @@ from blog.filters import PostFilter, CommentFilter
 from core.pagination import PostPagination, TenPerPagePagination
 from core.throttles import CommentCreateThrottle, LikeToggleThrottle
 from accounts.permissions import IsOwnerOrReadOnly, IsOwner
+from core.public_cache import apply_public_get_cache
 
 
-class CategoryViewSet(viewsets.ModelViewSet):
+class PublicCacheListMixin:
+    def list(self, request, *args, **kwargs):
+        response = super().list(request, *args, **kwargs)
+        apply_public_get_cache(response, request)
+        return response
+
+    def retrieve(self, request, *args, **kwargs):
+        response = super().retrieve(request, *args, **kwargs)
+        apply_public_get_cache(response, request, max_age=120, swr=600)
+        return response
+
+
+class CategoryViewSet(PublicCacheListMixin, viewsets.ModelViewSet):
     """
     SPEC B-7, B-21 & §4: Categories with published posts_count annotation.
     Protected deletion returns 400 with friendly message if posts are assigned.
@@ -62,7 +75,7 @@ class TagViewSet(viewsets.ModelViewSet):
         ).order_by('name')
 
 
-class PostViewSet(viewsets.ModelViewSet):
+class PostViewSet(PublicCacheListMixin, viewsets.ModelViewSet):
     """
     SPEC B-9, B-15, B-16 & §4: Posts list and detail.
     - 6/page with count, next, previous, results

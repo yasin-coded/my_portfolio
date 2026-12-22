@@ -7,6 +7,7 @@ import Button from '../ui/Button';
 import Skeleton from '../ui/Skeleton';
 import { heroCtaClass } from '../../styles/heroCta';
 import { parseIsAvailableForHire } from '../../utils/profileAvailability';
+import { getProfileBootstrap } from '../../api/profileBootstrap';
 import { optimizeCloudinaryUrl } from '../../utils/cloudinaryImage';
 import MacWindowTrafficLights from '../ui/MacWindowTrafficLights';
 
@@ -159,10 +160,12 @@ function useProfileLocalTime(timeZone = PROFILE_TIME_ZONE) {
 }
 
 /* ── Profile photo + info card (Tausif-style stack) ───────────────────── */
-function ProfilePortrait({ src, name, location, openToWork }) {
+function ProfilePortrait({ src, bootstrapLcpUrl, name, location, openToWork }) {
   const { line1: locationLine1, line2: locationLine2 } = formatLocationTwoLines(location);
   const localTime = useProfileLocalTime();
-  const portraitSrc = src ? optimizeCloudinaryUrl(src, { width: 640 }) : null;
+  const portraitSrc = src
+    ? optimizeCloudinaryUrl(src, { width: 640 })
+    : bootstrapLcpUrl || null;
 
   return (
     <div className="w-full max-w-[min(100%,19rem)] sm:max-w-[min(100%,21rem)] lg:max-w-[23rem] flex flex-col items-center shrink-0 min-w-0">
@@ -239,6 +242,20 @@ function ProfilePortrait({ src, name, location, openToWork }) {
 
 /* ── Main Hero section ───────────────────────────────────────────────── */
 export function Hero() {
+  const [bootstrapLcpUrl, setBootstrapLcpUrl] = useState(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    getProfileBootstrap().then((data) => {
+      if (!cancelled && data?.avatar_lcp_url) {
+        setBootstrapLcpUrl(data.avatar_lcp_url);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   const { data: apiProfile, isLoading: profileLoading } = useQuery({
     queryKey: ['profile'],
     queryFn: async () => { const r = await api.get('/profile/'); return r.data; },
@@ -343,6 +360,7 @@ export function Hero() {
         <div className="flex justify-center order-1 lg:order-2 animate-fade-up w-full">
           <ProfilePortrait
             src={p.photo}
+            bootstrapLcpUrl={bootstrapLcpUrl}
             name={p.name}
             location={p.location}
             openToWork={p.openToWork}

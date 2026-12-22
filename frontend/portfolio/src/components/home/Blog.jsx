@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
   BookOpen,
@@ -38,6 +38,7 @@ const Q = {
 };
 
 export function Blog() {
+  const queryClient = useQueryClient();
   const [searchParams, setSearchParams] = useSearchParams();
   const sectionRef = useRef(null);
 
@@ -108,16 +109,18 @@ export function Blog() {
   const posts = postsData?.results || [];
   const totalCount = postsData?.count ?? 0;
 
-  // ── Unfiltered total: always shows the full published count ───────
-  const { data: totalData } = useQuery({
-    queryKey: ['posts-total-published'],
-    queryFn: async () => {
-      const res = await api.get('/posts/', { params: { page: 1, page_size: 1 } });
-      return res.data?.count ?? 0;
-    },
-    staleTime: 1000 * 60 * 5,
-  });
-  const totalPublished = totalData ?? totalCount;
+  const isUnfilteredList =
+    !searchQuery && selectedCategory === 'ALL' && currentPage === 1;
+
+  useEffect(() => {
+    if (isUnfilteredList && postsData?.count != null) {
+      queryClient.setQueryData(['posts-total-published'], postsData.count);
+    }
+  }, [isUnfilteredList, postsData?.count, queryClient]);
+
+  const cachedTotalPublished = queryClient.getQueryData(['posts-total-published']);
+  const totalPublished =
+  isUnfilteredList ? (postsData?.count ?? cachedTotalPublished ?? 0) : (cachedTotalPublished ?? totalCount);
 
   // ── Fetch categories ──────────────────────────────────────────────
   const { data: categories = [] } = useQuery({

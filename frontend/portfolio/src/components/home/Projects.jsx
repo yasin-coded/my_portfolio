@@ -108,15 +108,11 @@ export function Projects() {
   const { data: projectTaxonomy } = useQuery({
     queryKey: ['projects-taxonomy-counts'],
     queryFn: async () => {
-      const allRes = await api.get('/projects/', { params: { page: 1, page_size: 1 } });
-      const countByCategory = {};
-      await Promise.all(
-        CATEGORIES.filter((c) => c.id !== 'ALL').map(async ({ id }) => {
-          const res = await api.get('/projects/', { params: { category: id, page_size: 1 } });
-          countByCategory[id] = res.data?.count ?? 0;
-        }),
-      );
-      return { total: allRes.data?.count ?? 0, countByCategory };
+      const res = await api.get('/projects/meta/');
+      return {
+        total: res.data?.total ?? 0,
+        countByCategory: res.data?.count_by_category ?? {},
+      };
     },
     staleTime: 1000 * 60 * 5,
   });
