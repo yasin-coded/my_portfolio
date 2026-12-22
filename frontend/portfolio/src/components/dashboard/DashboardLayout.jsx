@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import { NavLink, Link, Outlet, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
@@ -25,6 +26,7 @@ import { cn } from '../../utils/cn';
 import Button from '../ui/Button';
 import { OWNER_LOGIN_PATH } from '../../routes/routePaths';
 import DashboardMobileBottomNav from './DashboardMobileBottomNav';
+import { DashboardOutletFallback } from '../../routes/RouteChunkFallback';
 
 export function DashboardLayout() {
   const { user, logout } = useAuth();
@@ -192,7 +194,9 @@ export function DashboardLayout() {
         className="flex-1 flex flex-col min-w-0 overflow-y-auto"
       >
         <div className="p-6 md:p-8 flex-1 pb-[calc(4.75rem+env(safe-area-inset-bottom,0px))] md:pb-8">
-          <Outlet />
+          <Suspense fallback={<DashboardOutletFallback />}>
+            <Outlet />
+          </Suspense>
         </div>
       </main>
 

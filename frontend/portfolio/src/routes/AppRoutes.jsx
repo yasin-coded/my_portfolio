@@ -1,57 +1,78 @@
-import { Routes, Route } from "react-router-dom";
-import PublicLayout from "../components/layout/PublicLayout";
-import ProtectedRoute from "./ProtectedRoute";
-import { OWNER_LOGIN_PATH } from "./routePaths";
-import DashboardLayout from "../components/dashboard/DashboardLayout";
+import { lazy, Suspense } from 'react';
+import { Routes, Route } from 'react-router-dom';
+import PublicLayout from '../components/layout/PublicLayout';
+import ProtectedRoute from './ProtectedRoute';
+import { OWNER_LOGIN_PATH } from './routePaths';
+import {
+  DashboardShellFallback,
+  PublicDetailFallback,
+} from './RouteChunkFallback';
 
-// Public
-import HomePage from "../pages/HomePage";
-import LoginPage from "../pages/LoginPage";
-import BlogDetailPage from "../pages/BlogDetailPage";
-import ProjectDetailPage from "../pages/ProjectDetailPage";
-import NotFoundPage from "../pages/NotFoundPage";
+// Public — kept eager for homepage and owner login
+import HomePage from '../pages/HomePage';
+import LoginPage from '../pages/LoginPage';
+import NotFoundPage from '../pages/NotFoundPage';
 
-// Dashboard pages
-import DashboardOverviewPage from "../pages/dashboard/DashboardOverviewPage";
-import DashboardPostsPage from "../pages/dashboard/DashboardPostsPage";
-import DashboardPostEditorPage from "../pages/dashboard/DashboardPostEditorPage";
-import DashboardProjectsPage from "../pages/dashboard/DashboardProjectsPage";
-import DashboardSkillsPage from "../pages/dashboard/DashboardSkillsPage";
-import DashboardExperiencePage from "../pages/dashboard/DashboardExperiencePage";
-import DashboardTaxonomyPage from "../pages/dashboard/DashboardTaxonomyPage";
-import DashboardCommentsPage from "../pages/dashboard/DashboardCommentsPage";
-import DashboardMessagesPage from "../pages/dashboard/DashboardMessagesPage";
-import DashboardProfilePage from "../pages/dashboard/DashboardProfilePage";
-import DashboardAccountSettingsPage from "../pages/dashboard/DashboardAccountSettingsPage";
-import DashboardAvailabilityPage from "../pages/dashboard/DashboardAvailabilityPage";
+const BlogDetailPage = lazy(() => import('../pages/BlogDetailPage'));
+const ProjectDetailPage = lazy(() => import('../pages/ProjectDetailPage'));
+
+const DashboardLayout = lazy(() => import('../components/dashboard/DashboardLayout'));
+const DashboardOverviewPage = lazy(() => import('../pages/dashboard/DashboardOverviewPage'));
+const DashboardPostsPage = lazy(() => import('../pages/dashboard/DashboardPostsPage'));
+const DashboardPostEditorPage = lazy(() => import('../pages/dashboard/DashboardPostEditorPage'));
+const DashboardProjectsPage = lazy(() => import('../pages/dashboard/DashboardProjectsPage'));
+const DashboardSkillsPage = lazy(() => import('../pages/dashboard/DashboardSkillsPage'));
+const DashboardExperiencePage = lazy(() => import('../pages/dashboard/DashboardExperiencePage'));
+const DashboardTaxonomyPage = lazy(() => import('../pages/dashboard/DashboardTaxonomyPage'));
+const DashboardCommentsPage = lazy(() => import('../pages/dashboard/DashboardCommentsPage'));
+const DashboardMessagesPage = lazy(() => import('../pages/dashboard/DashboardMessagesPage'));
+const DashboardProfilePage = lazy(() => import('../pages/dashboard/DashboardProfilePage'));
+const DashboardAccountSettingsPage = lazy(
+  () => import('../pages/dashboard/DashboardAccountSettingsPage'),
+);
+const DashboardAvailabilityPage = lazy(
+  () => import('../pages/dashboard/DashboardAvailabilityPage'),
+);
 
 export function AppRoutes() {
   return (
     <Routes>
       {/* ── Public layout ───────────────────────────────────────────── */}
       <Route element={<PublicLayout />}>
-        {/* ONE main page – all sections live here */}
         <Route path="/" element={<HomePage />} />
 
-        {/* Detail views for deep linking / sharing */}
-        <Route path="/blog/:slug" element={<BlogDetailPage />} />
-        <Route path="/projects/:slug" element={<ProjectDetailPage />} />
+        <Route
+          path="/blog/:slug"
+          element={(
+            <Suspense fallback={<PublicDetailFallback />}>
+              <BlogDetailPage />
+            </Suspense>
+          )}
+        />
+        <Route
+          path="/projects/:slug"
+          element={(
+            <Suspense fallback={<PublicDetailFallback />}>
+              <ProjectDetailPage />
+            </Suspense>
+          )}
+        />
 
-        {/* Hidden owner login (never linked in the public UI – SPEC §0) */}
         <Route path={OWNER_LOGIN_PATH} element={<LoginPage />} />
 
-        {/* 404 */}
         <Route path="*" element={<NotFoundPage />} />
       </Route>
 
       {/* ── Protected dashboard (owner only) ─────────────────────────── */}
       <Route
         path="/dashboard"
-        element={
+        element={(
           <ProtectedRoute>
-            <DashboardLayout />
+            <Suspense fallback={<DashboardShellFallback />}>
+              <DashboardLayout />
+            </Suspense>
           </ProtectedRoute>
-        }
+        )}
       >
         <Route index element={<DashboardOverviewPage />} />
         <Route path="posts" element={<DashboardPostsPage />} />
