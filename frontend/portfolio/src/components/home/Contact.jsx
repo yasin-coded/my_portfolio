@@ -20,6 +20,11 @@ import Button from '../ui/Button';
 import ErrorBoundary from '../ui/ErrorBoundary';
 import { heroCtaClass } from '../../styles/heroCta';
 import {
+  buildGmailComposeUrl,
+  buildMailtoUrl,
+  normalizeProfileEmail,
+} from '../../utils/profileEmailLinks';
+import {
   SectionKicker,
   SectionDescription,
   ShellHeading,
@@ -83,7 +88,7 @@ export function Contact() {
     }
   };
 
-  const email = profile?.email?.trim() || '';
+  const email = normalizeProfileEmail(profile?.email);
   const location = profile?.location?.trim() || '—';
 
   return (
@@ -119,16 +124,23 @@ export function Contact() {
 
                   <div className="flex flex-col gap-4">
                     {email ? (
-                      <a
-                        href={`mailto:${email}`}
-                        className="flex items-center gap-3 p-3 rounded-lg bg-surface-2/60 border border-border/50 text-text hover:text-accent hover:border-accent/40 transition-colors group"
-                      >
-                        <Mail className="w-4 h-4 text-accent shrink-0" />
-                        <div className="truncate">
-                          <p className="text-[11px] text-text-muted">Primary Mailbox</p>
-                          <p className="font-semibold text-xs sm:text-sm truncate">{email}</p>
-                        </div>
-                      </a>
+                      <>
+                        <a
+                          href={buildGmailComposeUrl(email)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex items-center gap-3 p-3 rounded-lg bg-surface-2/60 border border-border/50 text-text hover:text-accent hover:border-accent/40 transition-colors group"
+                        >
+                          <Mail className="w-4 h-4 text-accent shrink-0" />
+                          <div className="truncate">
+                            <p className="text-[11px] text-text-muted">Primary Mailbox</p>
+                            <p className="font-semibold text-xs sm:text-sm truncate">{email}</p>
+                          </div>
+                        </a>
+                        <a href={buildMailtoUrl(email)} className="sr-only">
+                          Open primary mailbox in default mail application
+                        </a>
+                      </>
                     ) : (
                       <div className="flex items-center gap-3 p-3 rounded-lg bg-surface-2/60 border border-border/50 text-text-muted">
                         <Mail className="w-4 h-4 shrink-0 opacity-60" />

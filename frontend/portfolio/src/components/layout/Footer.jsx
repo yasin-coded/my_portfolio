@@ -2,6 +2,11 @@ import { useQuery } from '@tanstack/react-query';
 import { FaGithub, FaLinkedin, FaXTwitter, FaFacebook } from 'react-icons/fa6';
 import { Globe, Mail } from 'lucide-react';
 import api from '../../api/axios';
+import {
+  buildGmailComposeUrl,
+  buildMailtoUrl,
+  normalizeProfileEmail,
+} from '../../utils/profileEmailLinks';
 import PageContainer from './PageContainer';
 
 const FOOTER_LINKS = [
@@ -27,6 +32,7 @@ export function Footer() {
   });
 
   const fullName = profile?.full_name?.trim() || '—';
+  const profileEmail = normalizeProfileEmail(profile?.email);
 
   const socials = [
     { href: profile?.github_url,   icon: FaGithub,   label: 'GitHub' },
@@ -34,8 +40,15 @@ export function Footer() {
     { href: profile?.facebook_url, icon: FaFacebook, label: 'Facebook' },
     { href: profile?.x_url,        icon: FaXTwitter, label: 'X / Twitter' },
     { href: profile?.website_url,  icon: Globe,      label: 'Website' },
-    { href: profile?.email ? `mailto:${profile.email}` : null, icon: Mail, label: 'Email' },
-  ].filter((s) => Boolean(s.href));
+    profileEmail
+      ? {
+          href: buildGmailComposeUrl(profileEmail),
+          mailtoHref: buildMailtoUrl(profileEmail),
+          icon: Mail,
+          label: 'Email',
+        }
+      : null,
+  ].filter((s) => Boolean(s?.href));
 
   return (
     <footer className="w-full bg-surface border-t border-border mt-auto py-12 transition-colors duration-200">
@@ -55,17 +68,23 @@ export function Footer() {
 
           {socials.length > 0 && (
             <div className="flex items-center gap-3">
-              {socials.map(({ href, icon: Icon, label }) => (
-                <a
-                  key={label}
-                  href={href}
-                  target={href.startsWith('mailto') ? undefined : '_blank'}
-                  rel="noopener noreferrer"
-                  aria-label={label}
-                  className="vk-social-matrix-link p-2 rounded-md bg-surface-2 border border-border text-text-muted"
-                >
-                  <Icon className="w-4 h-4" />
-                </a>
+              {socials.map(({ href, mailtoHref, icon: Icon, label }) => (
+                <span key={label} className="inline-flex">
+                  <a
+                    href={href}
+                    target={href.startsWith('mailto') ? undefined : '_blank'}
+                    rel="noopener noreferrer"
+                    aria-label={label}
+                    className="vk-social-matrix-link p-2 rounded-md bg-surface-2 border border-border text-text-muted"
+                  >
+                    <Icon className="w-4 h-4" />
+                  </a>
+                  {mailtoHref ? (
+                    <a href={mailtoHref} className="sr-only">
+                      {label} via default mail application
+                    </a>
+                  ) : null}
+                </span>
               ))}
             </div>
           )}
