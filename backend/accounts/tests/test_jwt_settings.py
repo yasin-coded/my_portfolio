@@ -5,10 +5,10 @@ from django.test import SimpleTestCase
 
 
 class JwtSettingsTests(SimpleTestCase):
-    def test_access_token_lifetime_is_five_minutes(self):
+    def test_access_token_lifetime_is_ten_minutes(self):
         self.assertEqual(
             settings.SIMPLE_JWT['ACCESS_TOKEN_LIFETIME'],
-            timedelta(minutes=5),
+            timedelta(minutes=10),
         )
 
     def test_refresh_token_lifetime_unchanged(self):

@@ -155,7 +155,7 @@ The public site is a single-page application. All sections live on the home page
 
 #### Authentication
 - Owner login at /admin-logs (hidden from public navigation)
-- JWT-based: access token (5 min lifetime), rotating refresh token (7-day lifetime)
+- JWT-based: access token (10 min lifetime), rotating refresh token (7-day lifetime)
 - Automatic silent token refresh on 401 responses with in-flight request queue
 
 ---

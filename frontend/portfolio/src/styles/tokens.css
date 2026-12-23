@@ -475,6 +475,22 @@ html.dark .vk-social-matrix-link:hover {
   to   { opacity: 1; transform: translateY(0) scale(1); }
 }
 
+.vk-contrib-cell[data-level='0'] {
+  background-color: var(--surface-2);
+}
+.vk-contrib-cell[data-level='1'] {
+  background-color: color-mix(in srgb, var(--accent) 32%, var(--surface-2));
+}
+.vk-contrib-cell[data-level='2'] {
+  background-color: color-mix(in srgb, var(--accent) 55%, var(--surface-2));
+}
+.vk-contrib-cell[data-level='3'] {
+  background-color: color-mix(in srgb, var(--accent) 78%, var(--surface-2));
+}
+.vk-contrib-cell[data-level='4'] {
+  background-color: var(--accent);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after {
     animation-duration: 0.01ms !important;
