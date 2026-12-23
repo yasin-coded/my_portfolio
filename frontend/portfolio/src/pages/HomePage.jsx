@@ -8,7 +8,6 @@ import {
 } from '../components/home/DeferredHomeSection';
 
 const About = lazy(() => import('../components/home/About'));
-const GitHubContributions = lazy(() => import('../components/home/GitHubContributions'));
 const Projects = lazy(() => import('../components/home/Projects'));
 const Blog = lazy(() => import('../components/home/Blog'));
 const Contact = lazy(() => import('../components/home/Contact'));
@@ -28,14 +27,6 @@ export function HomePage() {
         fallback={SECTION_PLACEHOLDER}
       >
         <About />
-      </DeferredHomeSection>
-
-      <DeferredHomeSection
-        sectionId="contributions"
-        minHeight={200}
-        fallback={SECTION_PLACEHOLDER}
-      >
-        <GitHubContributions />
       </DeferredHomeSection>
 
       <DeferredHomeSection
