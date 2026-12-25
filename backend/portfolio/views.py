@@ -121,7 +121,7 @@ class ProjectViewSet(PublicCacheListMixin, viewsets.ModelViewSet):
     SPEC §4: GET /api/projects/ (9/page) and /api/projects/<slug>/
     Filter category, is_featured, tech; search title/summary/desc; order -completed_date, display_order.
     """
-    queryset = Project.objects.all().prefetch_related('tech_stack')
+    queryset = Project.objects.all().prefetch_related('tech_stack', 'screenshots')
     serializer_class = ProjectSerializer
     permission_classes = [IsOwnerOrReadOnly]
     lookup_field = 'slug'

@@ -17,6 +17,7 @@ import Skeleton from '../components/ui/Skeleton';
 import { Card, CardHeader, CardTitle, CardContent } from '../components/ui/Card';
 import { formatMonthYear } from '../utils/formatDate';
 import ErrorBoundary from '../components/ui/ErrorBoundary';
+import ProjectScreenshotSlideshow from '../components/projects/ProjectScreenshotSlideshow';
 
 export function ProjectDetailPage() {
   const { slug } = useParams();
@@ -84,15 +85,7 @@ export function ProjectDetailPage() {
           </div>
 
           <Card className="border-border/80 bg-surface/90 overflow-hidden">
-            {project.cover_image && (
-              <div className="aspect-video w-full overflow-hidden bg-surface-2 border-b border-border/60">
-                <img
-                  src={project.cover_image}
-                  alt={`${project.title} screenshot`}
-                  className="w-full h-full object-cover"
-                />
-              </div>
-            )}
+            <ProjectScreenshotSlideshow project={project} />
 
             <CardHeader className="p-6 sm:p-8 flex-col gap-4">
               <div className="flex flex-wrap items-center justify-between gap-3">

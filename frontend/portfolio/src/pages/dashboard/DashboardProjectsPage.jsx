@@ -29,9 +29,13 @@ import Modal from '../../components/ui/Modal';
 import DataTable from '../../components/dashboard/DataTable';
 import ConfirmModal from '../../components/dashboard/ConfirmModal';
 import ImageUploader from '../../components/dashboard/ImageUploader';
+import ProjectScreenshotsField, {
+  appendProjectScreenshotFormData,
+} from '../../components/dashboard/ProjectScreenshotsField';
 import Pagination from '../../components/ui/Pagination';
 import AnimatedPanel from '../../components/ui/AnimatedPanel';
 import { handleServerFormErrors } from '../../utils/formErrors';
+import { validateDashboardProjectImageTotal } from '../../utils/projectSlides';
 import { toast } from 'sonner';
 import { cn } from '../../utils/cn';
 
@@ -94,6 +98,18 @@ export function DashboardProjectsPage() {
   // Image upload state
   const [coverFile, setCoverFile] = useState(null);
   const [initialCoverUrl, setInitialCoverUrl] = useState(null);
+  const [screenshotsState, setScreenshotsState] = useState({ items: [], removeIds: [] });
+  const [screenshotError, setScreenshotError] = useState(null);
+
+  const buildScreenshotItems = (shots) =>
+    [...(shots || [])]
+      .sort((a, b) => (a.display_order ?? 0) - (b.display_order ?? 0))
+      .map((shot) => ({
+        key: `existing-${shot.id}`,
+        kind: 'existing',
+        id: shot.id,
+        previewUrl: shot.image,
+      }));
 
   // Queries & Mutations
   const {
@@ -157,6 +173,8 @@ export function DashboardProjectsPage() {
     setEditingProject(null);
     setCoverFile(null);
     setInitialCoverUrl(null);
+    setScreenshotsState({ items: [], removeIds: [] });
+    setScreenshotError(null);
     reset({
       title: '',
       summary: '',
@@ -176,6 +194,11 @@ export function DashboardProjectsPage() {
     setEditingProject(project);
     setCoverFile(null);
     setInitialCoverUrl(project.cover_image || null);
+    setScreenshotsState({
+      items: buildScreenshotItems(project.screenshots),
+      removeIds: [],
+    });
+    setScreenshotError(null);
     reset({
       title: project.title || '',
       summary: project.summary || '',
@@ -206,10 +229,24 @@ export function DashboardProjectsPage() {
       return;
     }
 
-    if (!editingProject && !coverFile) {
+    const hasCover = Boolean(
+      coverFile || initialCoverUrl || editingProject?.cover_image,
+    );
+    if (!hasCover) {
       setError('cover_image', { type: 'manual', message: 'Cover image is required when creating a project.' });
       return;
     }
+
+    const additionalCount = screenshotsState.items?.length ?? 0;
+    const imageTotalValidation = validateDashboardProjectImageTotal({
+      hasCover: true,
+      additionalCount,
+    });
+    if (imageTotalValidation) {
+      setScreenshotError(imageTotalValidation);
+      return;
+    }
+    setScreenshotError(null);
 
     const formData = new FormData();
     formData.append('title', values.title);
@@ -231,6 +268,8 @@ export function DashboardProjectsPage() {
     if (coverFile instanceof File) {
       formData.append('cover_image', coverFile);
     }
+
+    appendProjectScreenshotFormData(formData, screenshotsState);
 
     try {
       if (editingProject) {
@@ -612,14 +651,24 @@ export function DashboardProjectsPage() {
           {/* Cover Image */}
           <div className="pt-2 border-t border-border/80">
             <ImageUploader
-              label="Project Cover Image"
+              label="Cover image *"
               value={coverFile || initialCoverUrl}
               error={errors.cover_image?.message}
               onChange={(file) => {
                 setCoverFile(file);
                 if (!file) setInitialCoverUrl(null);
               }}
-              helperText="2 MB max (.jpg, .png, .webp)"
+              helperText="Required. Homepage card and first slideshow slide. 2 MB max (.jpg, .png, .webp)."
+            />
+          </div>
+
+          <div className="pt-2 border-t border-border/80">
+            <ProjectScreenshotsField
+              value={screenshotsState}
+              onChange={setScreenshotsState}
+              error={screenshotError}
+              disabled={isSubmitting}
+              hasCover={Boolean(coverFile || initialCoverUrl || editingProject?.cover_image)}
             />
           </div>
 

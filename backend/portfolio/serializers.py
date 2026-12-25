@@ -1,7 +1,8 @@
 from django.utils import timezone
 from rest_framework import serializers
 
-from portfolio.models import SkillGroup, SkillSection, Skill, Experience, Education, Project
+from portfolio.models import SkillGroup, SkillSection, Skill, Experience, Education, Project, ProjectImage
+from portfolio.project_screenshots import apply_screenshot_mutations
 from core.media_lifecycle import (
     capture_old_file_names,
     purge_replaced_files,
@@ -164,6 +165,20 @@ class EducationSerializer(serializers.ModelSerializer):
         return attrs
 
 
+class ProjectImageSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = ProjectImage
+        fields = ['id', 'image', 'display_order', 'created_at', 'updated_at']
+        read_only_fields = ['id', 'created_at', 'updated_at']
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        request = self.context.get('request')
+        if data.get('image'):
+            data['image'] = absolute_media_url(request, instance.image)
+        return data
+
+
 class SkillSimpleSerializer(serializers.ModelSerializer):
     """Compact skill representation for project tech stack chips."""
     class Meta:
@@ -182,6 +197,7 @@ class ProjectSerializer(serializers.ModelSerializer):
         queryset=Skill.objects.all(),
         required=False
     )
+    screenshots = ProjectImageSerializer(many=True, read_only=True)
 
     class Meta:
         model = Project
@@ -192,6 +208,7 @@ class ProjectSerializer(serializers.ModelSerializer):
             'summary',
             'description',
             'cover_image',
+            'screenshots',
             'tech_stack',
             'tech_stack_details',
             'category',
@@ -224,12 +241,44 @@ class ProjectSerializer(serializers.ModelSerializer):
                 "At least one of Live URL or GitHub URL must be provided."
             )
 
+        request = self.context.get('request')
+        creating = self.instance is None
+        if creating:
+            if not attrs.get('cover_image'):
+                raise serializers.ValidationError({'cover_image': 'Cover image is required.'})
+        elif 'cover_image' in attrs and not attrs.get('cover_image'):
+            raise serializers.ValidationError({'cover_image': 'Cover image is required.'})
+
+        if request is None:
+            return attrs
+        from portfolio.project_screenshots import (
+            planned_additional_image_count,
+            screenshots_touch_request,
+            validate_additional_image_count,
+        )
+
+        if request.method == 'POST':
+            validate_additional_image_count(planned_additional_image_count(None, request))
+        elif request.method in ('PUT', 'PATCH') and screenshots_touch_request(request):
+            validate_additional_image_count(
+                planned_additional_image_count(self.instance, request),
+            )
+
         return attrs
+
+    def create(self, validated_data):
+        request = self.context.get('request')
+        project = super().create(validated_data)
+        apply_screenshot_mutations(project, request, creating=True)
+        return project
 
     def update(self, instance, validated_data):
         old_names = capture_old_file_names(instance, ('cover_image',))
         instance = super().update(instance, validated_data)
         purge_replaced_files(instance, ('cover_image',), old_names)
+        request = self.context.get('request')
+        apply_screenshot_mutations(instance, request, creating=False)
+        instance.refresh_from_db()
         return instance
 
     def to_representation(self, instance):

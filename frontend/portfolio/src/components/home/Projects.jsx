@@ -11,7 +11,8 @@ import {
 import { FaGithub } from "react-icons/fa";
 import api from "../../api/axios";
 import { useProjects } from "../../hooks/useResourceQueries";
-import { optimizeCloudinaryUrl } from "../../utils/cloudinaryImage";
+import ProjectScreenshotSlideshow from "../projects/ProjectScreenshotSlideshow";
+import { resolveProjectSlides } from "../../utils/projectSlides";
 import Pagination from "../ui/Pagination";
 import AnimatedPanel from "../ui/AnimatedPanel";
 import MacWindowTrafficLights from "../ui/MacWindowTrafficLights";
@@ -245,13 +246,11 @@ export function Projects() {
                   className="flex flex-col justify-between border-border/80 bg-surface/90 group"
                 >
                   <div className="relative aspect-video w-full overflow-hidden bg-surface-2 border-b border-border/60">
-                    {project.cover_image ? (
-                      <img
-                        src={optimizeCloudinaryUrl(project.cover_image, { width: 960 })}
-                        alt={`${project.title} screenshot`}
-                        loading="lazy"
-                        decoding="async"
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                    {resolveProjectSlides(project).length > 0 ? (
+                      <ProjectScreenshotSlideshow
+                        project={project}
+                        className="border-b-0"
+                        imageClassName="object-cover group-hover:scale-105 transition-transform duration-300"
                       />
                     ) : (
                       <div className="w-full h-full flex flex-col justify-between p-4 font-mono text-xs bg-gradient-to-br from-surface to-surface-2">

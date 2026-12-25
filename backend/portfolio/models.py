@@ -183,3 +183,19 @@ class Project(TimeStampedModel):
 
     def __str__(self):
         return self.title
+
+
+class ProjectImage(TimeStampedModel):
+    """Optional additional images (0–4). Cover lives on Project.cover_image."""
+
+    project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name='screenshots')
+    image = models.ImageField(upload_to='projects/screenshots/')
+    display_order = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ['display_order', 'id']
+        verbose_name = 'Project additional image'
+        verbose_name_plural = 'Project additional images'
+
+    def __str__(self):
+        return f'{self.project.title} screenshot #{self.display_order}'
