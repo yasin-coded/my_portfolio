@@ -106,6 +106,20 @@ class ProjectScreenshotAPITests(APITestCase):
         self.assertEqual(len(response.data['screenshots']), 1)
         self.assertEqual(response.data['screenshots'][0]['id'], shot_id)
 
+    def test_reorder_screenshots_via_screenshot_order(self):
+        create = self._create_via_api(2, title='Reorder Shots')
+        slug = create.data['slug']
+        ids = [row['id'] for row in create.data['screenshots']]
+        reversed_order = ','.join(str(pk) for pk in reversed(ids))
+        response = self.client.patch(
+            f'/api/projects/{slug}/',
+            {'screenshot_order': reversed_order},
+            format='multipart',
+        )
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        returned_ids = [row['id'] for row in response.data['screenshots']]
+        self.assertEqual(returned_ids, list(reversed(ids)))
+
     def test_screenshot_order_in_response(self):
         create = self._create_via_api(3, title='Ordered Shots')
         orders = [row['display_order'] for row in create.data['screenshots']]
@@ -142,6 +156,27 @@ class ProjectScreenshotAPITests(APITestCase):
         self.assertFalse(default_storage.exists(stored_names[remove_id]))
         self.assertTrue(default_storage.exists(stored_names[keep_id]))
         self.assertTrue(ProjectImage.objects.filter(id=keep_id).exists())
+
+
+class ProjectScreenshotLegacyPublicTests(APITestCase):
+    def test_legacy_project_without_cover_in_public_list(self):
+        Project.objects.create(
+            title='Legacy Public No Cover',
+            summary='S' * 20,
+            description='Description body',
+            github_url='https://github.com/example/legacy-public',
+            cover_image='',
+        )
+        self.client.logout()
+        response = self.client.get('/api/projects/')
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        row = next(
+            (item for item in response.data['results'] if item['title'] == 'Legacy Public No Cover'),
+            None,
+        )
+        self.assertIsNotNone(row)
+        self.assertEqual(row['screenshots'], [])
+        self.assertFalse(row.get('cover_image'))
 
 
 class ProjectScreenshotSerializerTests(APITestCase):

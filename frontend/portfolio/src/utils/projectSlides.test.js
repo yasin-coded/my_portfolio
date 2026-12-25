@@ -26,6 +26,17 @@ test('resolveProjectSlides lists cover first then additional images', () => {
   assert.equal(slides[2].src, 'https://cdn.test/b.png');
 });
 
+test('resolveProjectSlides empty when legacy project has no cover', () => {
+  assert.deepEqual(
+    resolveProjectSlides({
+      title: 'Legacy',
+      cover_image: null,
+      screenshots: [],
+    }),
+    [],
+  );
+});
+
 test('resolveProjectSlides cover only is one slide', () => {
   const slides = resolveProjectSlides({
     title: 'Legacy',
