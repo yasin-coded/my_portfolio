@@ -46,6 +46,15 @@ test('resolveProjectSlides cover only is one slide', () => {
   assert.equal(slides[0].src, 'https://cdn.test/cover.png');
 });
 
+test('resolveProjectSlides uses API screenshots as returned', () => {
+  const slides = resolveProjectSlides({
+    title: 'Api',
+    cover_image: 'https://cdn.test/cover.png',
+    screenshots: [{ id: 1, image: 'https://cdn.test/cover.png', display_order: 0 }],
+  });
+  assert.equal(slides.length, 2);
+});
+
 test('getNextSlideIndex wraps', () => {
   assert.equal(getNextSlideIndex(0, 3, 1), 1);
   assert.equal(getNextSlideIndex(2, 3, 1), 0);
@@ -58,15 +67,27 @@ test('shouldRunSlideshowAutoplay requires multiple visible unmoused slides', () 
       slideCount: 2,
       visible: true,
       hovered: false,
+      interacting: false,
       reducedMotion: false,
     }),
     true,
   );
   assert.equal(
     shouldRunSlideshowAutoplay({
+      slideCount: 2,
+      visible: true,
+      hovered: false,
+      interacting: true,
+      reducedMotion: false,
+    }),
+    false,
+  );
+  assert.equal(
+    shouldRunSlideshowAutoplay({
       slideCount: 1,
       visible: true,
       hovered: false,
+      interacting: false,
       reducedMotion: false,
     }),
     false,

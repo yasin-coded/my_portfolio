@@ -11,8 +11,7 @@ import {
 import { FaGithub } from "react-icons/fa";
 import api from "../../api/axios";
 import { useProjects } from "../../hooks/useResourceQueries";
-import ProjectScreenshotSlideshow from "../projects/ProjectScreenshotSlideshow";
-import { resolveProjectSlides } from "../../utils/projectSlides";
+import { optimizeCloudinaryUrl } from "../../utils/cloudinaryImage";
 import Pagination from "../ui/Pagination";
 import AnimatedPanel from "../ui/AnimatedPanel";
 import MacWindowTrafficLights from "../ui/MacWindowTrafficLights";
@@ -246,11 +245,13 @@ export function Projects() {
                   className="flex flex-col justify-between border-border/80 bg-surface/90 group"
                 >
                   <div className="relative aspect-video w-full overflow-hidden bg-surface-2 border-b border-border/60">
-                    {resolveProjectSlides(project).length > 0 ? (
-                      <ProjectScreenshotSlideshow
-                        project={project}
-                        className="border-b-0"
-                        imageClassName="object-cover group-hover:scale-105 transition-transform duration-300"
+                    {project.cover_image ? (
+                      <img
+                        src={optimizeCloudinaryUrl(project.cover_image, { width: 960 })}
+                        alt={`${project.title} cover`}
+                        loading="lazy"
+                        decoding="async"
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                       />
                     ) : (
                       <div className="w-full h-full flex flex-col justify-between p-4 font-mono text-xs bg-gradient-to-br from-surface to-surface-2">
@@ -284,9 +285,12 @@ export function Projects() {
                   <CardContent className="p-5 flex-1 flex flex-col justify-between gap-4">
                     <div className="flex flex-col gap-2">
                       <div className="flex items-start justify-between gap-2">
-                        <h3 className="font-mono text-base font-bold text-text">
+                        <Link
+                          to={`/projects/${project.slug}`}
+                          className="font-mono text-base font-bold text-text hover:text-accent focus-visible:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 rounded-sm"
+                        >
                           {project.title}
-                        </h3>
+                        </Link>
                         {project.completed_date && (
                           <span className="font-mono text-[10px] text-text-muted shrink-0 flex items-center gap-1">
                             <Calendar className="w-2.5 h-2.5" />

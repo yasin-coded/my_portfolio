@@ -42,9 +42,16 @@ export function shouldRunSlideshowAutoplay({
   slideCount,
   visible,
   hovered,
+  interacting,
   reducedMotion,
 }) {
-  return slideCount > 1 && visible && !hovered && !reducedMotion;
+  return (
+    slideCount > 1 &&
+    visible &&
+    !hovered &&
+    !interacting &&
+    !reducedMotion
+  );
 }
 
 export function resolveSwipeSlideDelta(startX, endX, threshold = 40) {
